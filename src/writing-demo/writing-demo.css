@@ -153,3 +153,4 @@ h1, h2, h3 { font-family: var(--font-serif); color: var(--color-upwind-ink); lin
   .wd-ctl { width: 42px; height: 42px; }
   .wd-ctl.main { width: 48px; height: 48px; }
 }
+.wd-main:has(> .wd-panel) > .wd-caption { order: -1; }

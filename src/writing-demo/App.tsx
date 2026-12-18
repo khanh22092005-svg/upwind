@@ -4,7 +4,10 @@ import { BAD_IDEAS, CRITERIA, CRITERIA_VI, LESSON, PEOPLE, PROMPT, REFLECT, SCEN
 import audioMap from "./audio.json";
 
 const ZALO_URL = "https://zalo.me/84375810412";
-const AUDIO = audioMap as Record<string, string>;
+// Paths in audio.json start at the site root; resolve them against the build's base so a copy served elsewhere works.
+const AUDIO: Record<string, string> = Object.fromEntries(
+  Object.entries(audioMap as Record<string, string>).map(([k, v]) => [k, import.meta.env.BASE_URL + v.replace(/^\//, "")]),
+);
 const stepKey = (scene: Scene, i: number) => `${scene.id}-${i + 1}`;
 
 /** Reading time for a line when it has no recorded audio (about 15 characters a second). */
@@ -388,7 +391,8 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
   const [stepIdx, setStepIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(1);
-  const [interactiveOpen, setInteractiveOpen] = useState(false);
+  // Interactive parts (brainstorm, games, reflection) open at once; the teacher's intro plays over them.
+  const [introDone, setIntroDone] = useState(false);
   const [outline, setOutline] = useState<Outline>({ side: null, ideas: ["", ""] });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const scene = SCENES[sceneIdx];
@@ -400,19 +404,20 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
     if (n < 0 || n >= SCENES.length) return;
     setSceneIdx(n);
     setStepIdx(0);
-    setInteractiveOpen(false);
+    setIntroDone(false);
     setPlaying(true);
+    window.scrollTo({ top: 0 });
   }, []);
 
   const advance = useCallback(() => {
-    if (!lastStep) setStepIdx((i) => i + 1);
-    else if (interactive) setInteractiveOpen(true);
+    if (interactive) setIntroDone(true);
+    else if (!lastStep) setStepIdx((i) => i + 1);
     else if (sceneIdx < SCENES.length - 1) goScene(sceneIdx + 1);
   }, [lastStep, interactive, sceneIdx, goScene]);
 
   // Play the current line: recorded audio if there is one, else a reading-time timer.
   useEffect(() => {
-    if (!playing || !step || (interactive && interactiveOpen)) return;
+    if (!playing || !step || (interactive && introDone)) return;
     const src = AUDIO[stepKey(scene, stepIdx)];
     let timer: number | undefined;
     let cancelled = false;
@@ -423,7 +428,11 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
       a.src = src;
       a.playbackRate = speed;
       a.onended = next;
-      a.play().catch(() => (timer = window.setTimeout(advance, readMs(step.say) / speed)));
+      // A line that was skipped rejects its play() after this effect is gone (AbortError): ignore it, or a stray
+      // timer would move the class on later. Only a real refusal (autoplay blocked) falls back to reading time.
+      a.play().catch((e: DOMException) => {
+        if (!cancelled && e.name !== "AbortError") timer = window.setTimeout(advance, readMs(step.say) / speed);
+      });
     } else timer = window.setTimeout(advance, readMs(step.say) / speed);
     return () => {
       cancelled = true;
@@ -433,28 +442,19 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
         audioRef.current.pause();
       }
     };
-  }, [playing, sceneIdx, stepIdx, speed, interactive, interactiveOpen, advance, scene, step]);
+  }, [playing, sceneIdx, stepIdx, speed, interactive, introDone, advance, scene, step]);
 
   const back = () => {
-    if (interactiveOpen) setInteractiveOpen(false);
-    else if (stepIdx > 0) setStepIdx(stepIdx - 1);
-    else if (sceneIdx > 0) {
-      const p = SCENES[sceneIdx - 1];
-      setSceneIdx(sceneIdx - 1);
-      setStepIdx(p.steps.length - 1);
-      setInteractiveOpen(p.kind !== "slide");
-    }
+    if (!interactive && stepIdx > 0) setStepIdx(stepIdx - 1);
+    else goScene(sceneIdx - 1);
   };
-  const forward = () => {
-    if (interactive && interactiveOpen) return;
-    advance();
-  };
+  const forward = () => (interactive ? goScene(sceneIdx + 1) : advance());
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("textarea, input")) return;
       if (e.key === " ") (e.preventDefault(), setPlaying((p) => !p));
-      if (e.key === "ArrowRight") forward();
+      if (e.key === "ArrowRight" && !interactive) forward();
       if (e.key === "ArrowLeft") back();
     };
     window.addEventListener("keydown", key);
@@ -463,7 +463,7 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
 
   const vis = useMemo(() => (scene.kind === "slide" ? visualAt(scene.steps, stepIdx) : null), [scene, stepIdx]);
   const who = step?.who ?? "teacher";
-  const progress = (sceneIdx + (interactiveOpen ? 1 : (stepIdx + 1) / (scene.steps.length + (interactive ? 1 : 0)))) / SCENES.length;
+  const progress = (sceneIdx + (interactive ? 0.5 : (stepIdx + 1) / scene.steps.length)) / SCENES.length;
 
   return (
     <div className="wd-room">
@@ -507,12 +507,6 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
               </div>
             )}
           </div>
-        ) : !interactiveOpen ? (
-          <div className="wd-stage wd-intro-card" onClick={() => setInteractiveOpen(true)}>
-            <span className="wd-eyebrow">{({ brainstorm: "Tự làm", truefalse: "Trò chơi", criteria: "Trò chơi", reflect: "Nhìn lại" } as Record<string, string>)[scene.kind]}</span>
-            <h2>{scene.title}</h2>
-            <button className="wd-btn primary">Bắt đầu</button>
-          </div>
         ) : scene.kind === "brainstorm" ? (
           <Brainstorm outline={outline} setOutline={setOutline} onDone={() => goScene(sceneIdx + 1)} />
         ) : scene.kind === "truefalse" ? (
@@ -523,7 +517,7 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
           <Reflect outline={outline} onRestart={onRestart} />
         )}
 
-        {step && !(interactive && interactiveOpen) && (
+        {step && !(interactive && introDone) && (
           <div className={"wd-caption" + (who !== "teacher" ? " peer" : "")} key={`${sceneIdx}-${stepIdx}`}>
             <Avatar who={who} />
             <div>
@@ -539,13 +533,13 @@ function Classroom({ onRestart }: { onRestart: () => void }) {
       </main>
 
       <nav className="wd-controls" aria-label="Điều khiển">
-        <button className="wd-ctl" onClick={back} disabled={sceneIdx === 0 && stepIdx === 0 && !interactiveOpen} aria-label="Lùi lại">
+        <button className="wd-ctl" onClick={back} disabled={sceneIdx === 0 && stepIdx === 0} aria-label="Lùi lại">
           <Ico d={I.prev} />
         </button>
-        <button className="wd-ctl main" onClick={() => setPlaying((p) => !p)} disabled={interactive && interactiveOpen} aria-label={playing ? "Tạm dừng" : "Phát"}>
+        <button className="wd-ctl main" onClick={() => setPlaying((p) => !p)} disabled={interactive && introDone} aria-label={playing ? "Tạm dừng" : "Phát"}>
           <Ico d={playing ? I.pause : I.play} size={26} />
         </button>
-        <button className="wd-ctl" onClick={forward} disabled={interactive && interactiveOpen} aria-label="Tiếp">
+        <button className="wd-ctl" onClick={forward} disabled={sceneIdx === SCENES.length - 1} aria-label="Tiếp">
           <Ico d={I.next} />
         </button>
         <div className="wd-dots">
