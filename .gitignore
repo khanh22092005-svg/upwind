@@ -4,3 +4,7 @@ dist/
 .DS_Store
 .wrangler/
 .dev.vars
+
+# demo-class voice clips (tools/writing-demo/voice.mjs); the reference recording never goes in git
+tools/writing-demo/.cache/
+*.ref.wav
