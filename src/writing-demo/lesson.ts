@@ -264,7 +264,7 @@ export const SCENES: Scene[] = [
       { spot: "s4-cse", say: "Thứ ba là bộ công cụ cho đề nguyên nhân, giải pháp, ảnh hưởng: nhìn theo cấp độ, ngắn hạn và dài hạn, yếu tố bên trong và bên ngoài, và hỏi tại sao năm lần." },
       { spot: "s4-mece", say: "Dù dùng cách nào, ý của bạn cần MECE: không có hai ý nói cùng một điều, và không thiếu ý quan trọng." },
       { who: "lan", spot: null, say: "Có phải dùng hết cả sáu khía cạnh không ạ?" },
-      { say: "Không cần. Bạn chỉ giữ những khía cạnh cho ra ý rõ và mạnh. Hai ý tốt là đủ cho một bài." },
+      { say: "Không cần dùng hết đâu. Bạn chỉ giữ những khía cạnh cho ra ý rõ và mạnh. Hai ý tốt là đủ cho một bài." },
     ],
   },
   {

@@ -5,6 +5,7 @@
 //   node tools/writing-demo/voice.mjs --ref anh-thu.wav            # every line
 //   node tools/writing-demo/voice.mjs --ref anh-thu.wav --test      # first teacher line + one per classmate, to listen to
 //   node tools/writing-demo/voice.mjs --ref anh-thu.wav --only s2-3,s4-1
+//   node tools/writing-demo/voice.mjs --teacher-voice "Ngọc Huyền"   # stand-in preset for the teacher
 //
 // Voices: the teacher (Anh Thư) is cloned from --ref, a recording she made and agreed to have cloned. Classmates use
 // VieNeu presets: Minh = "Hải Đăng", Lan = "Trúc Ly". Lines are voiced one clause at a time with the house pauses
@@ -30,10 +31,14 @@ const TRIM = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silen
 const args = process.argv.slice(2);
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
 const ref = opt("--ref") && path.resolve(opt("--ref"));
+// Stand-in until the teacher's recording arrives: a preset voice for her lines (--teacher-voice "Ngọc Huyền").
+const teacherVoice = opt("--teacher-voice");
 const only = opt("--only")?.split(",");
 const test = args.includes("--test");
-if (!ref || !fs.existsSync(ref)) {
-  console.error("Give the teacher's reference recording: --ref path/to/anh-thu.wav");
+// --fresh: voice the selected lines again even if cached (the model sometimes repeats a phrase; a new take fixes it).
+const fresh = args.includes("--fresh");
+if (!teacherVoice && (!ref || !fs.existsSync(ref))) {
+  console.error('Give the teacher\'s reference recording (--ref path/to/anh-thu.wav) or a stand-in preset (--teacher-voice "Ngọc Huyền")');
   process.exit(1);
 }
 
@@ -75,7 +80,12 @@ function clauses(say) {
     if (PUNCT_END.test(x.w)) (out.push(cur), (cur = []));
   }
   if (cur.length) out.push(cur);
-  for (let i = out.length - 2; i >= 0; i--) if (out[i].length === 1 && /,$/.test(out[i][0].w)) out.splice(i, 2, [...out[i], ...out[i + 1]]);
+  // Very short pieces ("Không cần," / "nhưng chậm hơn,") make the model repeat words: read a piece of under
+  // 5 words together with the next one when only a comma or colon separates them (the voice still pauses there).
+  for (let i = out.length - 2; i >= 0; i--)
+    if (out[i].length < 5 && /[,:]$/.test(out[i].at(-1).w)) out.splice(i, 2, [...out[i], ...out[i + 1]]);
+  for (let i = out.length - 1; i > 0; i--)
+    if (out[i].length < 4 && /[,:]$/.test(out[i - 1].at(-1).w)) out.splice(i - 1, 2, [...out[i - 1], ...out[i]]);
   return out.map((c, i) => {
     const text = c
       .map(({ w, en }) => {
@@ -104,7 +114,7 @@ function lufs(file) {
 }
 
 const { SCENES } = await loadLesson();
-const refId = "ref-" + sha(fs.readFileSync(ref)).slice(0, 12);
+const refId = ref ? "ref-" + sha(fs.readFileSync(ref)).slice(0, 12) : "";
 let lines = SCENES.flatMap((s) => s.steps.map((st, i) => ({ key: `${s.id}-${i + 1}`, who: st.who ?? "teacher", say: st.say })));
 if (only) lines = lines.filter((l) => only.includes(l.key));
 if (test) lines = ["teacher", "minh", "lan"].map((w) => lines.find((l) => l.who === w)).filter(Boolean);
@@ -113,12 +123,12 @@ fs.mkdirSync(CACHE, { recursive: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const l of lines) {
   l.parts = clauses(l.say).map((c) => {
-    const voice = l.who === "teacher" ? { ref } : { voice: VOICES[l.who] };
+    const voice = l.who === "teacher" ? (ref ? { ref } : { voice: teacherVoice }) : { voice: VOICES[l.who] };
     const file = path.join(CACHE, sha((voice.ref ? refId : voice.voice) + "|" + c.text) + ".wav");
     return { ...c, ...voice, file };
   });
 }
-const jobs = lines.flatMap((l) => l.parts).filter((p, i, all) => !fs.existsSync(p.file) && all.findIndex((q) => q.file === p.file) === i);
+const jobs = lines.flatMap((l) => l.parts).filter((p, i, all) => (fresh || !fs.existsSync(p.file)) && all.findIndex((q) => q.file === p.file) === i);
 console.log(`${lines.length} lines, ${jobs.length} new clips to voice`);
 if (jobs.length) {
   const spec = path.join(CACHE, "jobs.json");
