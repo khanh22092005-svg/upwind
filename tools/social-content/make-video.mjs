@@ -37,6 +37,13 @@ import { buildQuizScenes, quizFrameHtml, quizCaption, COUNTDOWN } from "./lib/qu
 import { loadFilms, buildFilmScenes, filmFrameHtml, filmCaption } from "./lib/film-scenes.mjs";
 
 const require = createRequire(import.meta.url);
+if (process.platform === 'win32') {
+  const pyScripts = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Python', 'Python312', 'Scripts');
+  if (fs.existsSync(pyScripts) && !process.env.PATH.includes(pyScripts)) {
+    process.env.PATH = `${pyScripts};${process.env.PATH}`;
+  }
+}
+
 const { chromium } = require("playwright");
 
 /* ---------- args ---------- */
@@ -416,7 +423,7 @@ function segment(framesDir, frames, wav, mp4, sfx = POP, sfxAt = 0, sfxVol = 0.3
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", mp4]);
 }
 
-async function makeOne(browser, family, logo, part) {
+async function makeOne(family, logo, part) {
   const writing = SERIES === "writing";
   const quiz = SERIES === "quiz";
   const film = SERIES === "film";
@@ -454,32 +461,37 @@ async function makeOne(browser, family, logo, part) {
     return;
   }
 
-  const page = await browser.newPage({ viewport: { width: W, height: H } });
+  const browser = await chromium.launch();
   const list = [];
   const subs = [];
   let clock = 0;
-  for (const [i, scene] of scenes.entries()) {
-    const tag = `s${String(i).padStart(2, "0")}`;
-    const framesDir = path.join(tmp, tag);
-    // Audio first: a quiz countdown starts when the narration ends, so the scene HTML needs its length.
-    const wav = sceneAudio(scene, path.join(tmp, `${tag}.wav`));
-    const frame = film ? filmFrameHtml : writing ? writingFrameHtml : quiz ? quizFrameHtml : frameHtml;
-    // Film scenes animate for their whole length (slow camera push), so they need it up front.
-    const durMs = Math.max(1000, (duration(wav) - 0.4) * 1000);
-    const n = await captureScene(page, frame({ family, scene, logo, durMs, cover: COVER }), framesDir, path.join(dir, `${tag}-${scene.kind}.png`));
-    if (scene.countdown && SFX) addTicks(wav, scene.t0(scene.__speech));
-    const mp4 = path.join(tmp, `${tag}.mp4`);
-    if (film && scene.sfx) {
-      const { resolveTimes } = await import("./lib/film-scenes.mjs");
-      segment(framesDir, n, wav, mp4, filmSfx(scene.sfx), Number(resolveTimes(String(scene.sfxAt ?? 0), scene, durMs)) / 1000, 0.55);
-    } else segment(framesDir, n, wav, mp4, scene.ding ? DING : POP);
-    list.push(mp4);
-    const segDur = duration(mp4);
-    subs.push({ start: clock, speech: scene.__speech, end: clock + segDur, chunks: scene.__chunks });
-    clock += segDur;
-    process.stdout.write(`  ${scene.kind.padEnd(8)} ${segDur.toFixed(1)}s\n`);
+  try {
+    const page = await browser.newPage({ viewport: { width: W, height: H } });
+    for (const [i, scene] of scenes.entries()) {
+      const tag = `s${String(i).padStart(2, "0")}`;
+      const framesDir = path.join(tmp, tag);
+      // Audio first: a quiz countdown starts when the narration ends, so the scene HTML needs its length.
+      const wav = sceneAudio(scene, path.join(tmp, `${tag}.wav`));
+      const frame = film ? filmFrameHtml : writing ? writingFrameHtml : quiz ? quizFrameHtml : frameHtml;
+      // Film scenes animate for their whole length (slow camera push), so they need it up front.
+      const durMs = Math.max(1000, (duration(wav) - 0.4) * 1000);
+      const n = await captureScene(page, frame({ family, scene, logo, durMs, cover: COVER }), framesDir, path.join(dir, `${tag}-${scene.kind}.png`));
+      if (scene.countdown && SFX) addTicks(wav, scene.t0(scene.__speech));
+      const mp4 = path.join(tmp, `${tag}.mp4`);
+      if (film && scene.sfx) {
+        const { resolveTimes } = await import("./lib/film-scenes.mjs");
+        segment(framesDir, n, wav, mp4, filmSfx(scene.sfx), Number(resolveTimes(String(scene.sfxAt ?? 0), scene, durMs)) / 1000, 0.55);
+      } else segment(framesDir, n, wav, mp4, scene.ding ? DING : POP);
+      list.push(mp4);
+      const segDur = duration(mp4);
+      subs.push({ start: clock, speech: scene.__speech, end: clock + segDur, chunks: scene.__chunks });
+      clock += segDur;
+      process.stdout.write(`  ${scene.kind.padEnd(8)} ${segDur.toFixed(1)}s\n`);
+    }
+    await page.close();
+  } finally {
+    await browser.close();
   }
-  await page.close();
 
   // Join, then one final pass: progress bar across the top (+ optional music).
   const concat = path.join(tmp, "concat.txt");
@@ -490,7 +502,9 @@ async function makeOne(browser, family, logo, part) {
   const assFile = path.join(tmp, "subs.ass");
   fs.writeFileSync(assFile, buildAss(subs, { width: W, height: H }));
   const fontsDir = path.join(ROOT_DIR, "assets", "fonts");
-  const bar = `[1:v]format=rgba[bar];[0:v][bar]overlay=x='-w+w*t/${total.toFixed(3)}':y=0:shortest=1,subtitles=${assFile}:fontsdir=${fontsDir},format=yuv420p[v]`;
+  const relAss = path.relative(process.cwd(), assFile).replace(/\\/g, "/");
+  const relFonts = path.relative(process.cwd(), fontsDir).replace(/\\/g, "/");
+  const bar = `[1:v]format=rgba[bar];[0:v][bar]overlay=x='-w+w*t/${total.toFixed(3)}':y=0:shortest=1,subtitles='${relAss}':fontsdir='${relFonts}',format=yuv420p[v]`;
   const music = BGM ? `;[2:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]` : "";
   run("ffmpeg", ["-y", "-v", "error", "-i", joined, "-f", "lavfi", "-i", `color=c=0xf2711c:s=${W}x14:r=${FPS}`,
     ...(BGM ? ["-stream_loop", "-1", "-i", BGM] : []),
@@ -545,14 +559,9 @@ if (!chosen.length) {
   process.exit(1);
 }
 const logo = "data:image/svg+xml;base64," + fs.readFileSync(path.join(ROOT_DIR, "../../public/favicon.svg")).toString("base64");
-const browser = AUDIO_ONLY ? null : await chromium.launch();
-try {
-  for (const f of chosen) {
-    if (MAX && f.words && f.words.length > MAX) {
-      for (let from = 0, n = 1; from < f.words.length; from += MAX, n++)
-        await makeOne(browser, f, logo, { from, n, hasNext: from + MAX < f.words.length });
-    } else await makeOne(browser, f, logo);
-  }
-} finally {
-  await browser?.close();
+for (const f of chosen) {
+  if (MAX && f.words && f.words.length > MAX) {
+    for (let from = 0, n = 1; from < f.words.length; from += MAX, n++)
+      await makeOne(f, logo, { from, n, hasNext: from + MAX < f.words.length });
+  } else await makeOne(f, logo);
 }

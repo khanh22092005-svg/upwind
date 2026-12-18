@@ -1525,7 +1525,7 @@
     "origin": "Latin trahere",
     "core": "kéo",
     "emoji": "🧲",
-    "image": "một sợi dây đang bị kéo căng",
+    "image": "trò chơi kéo co giữa bạn và cuộc sống hàng ngày",
     "hook": "{{attract}} và {{distract}}: cùng là “kéo”, một bên kéo về, một bên kéo đi.",
     "bait": {
       "word": "distract",
@@ -1569,7 +1569,13 @@
         ],
         "icon": "magnet",
         "anim": "1f60d",
-        "literal": "kéo về phía mình"
+        "literal": "kéo về phía mình",
+        "split_say": "7 giờ sáng ra phố, mùi bơ thơm phức từ tiệm bánh phả ra. {{At}} nghĩa là về phía mình, ghép với: {{tract}} là kéo, mùi thơm như nam châm kéo chân bạn về phía quầy.",
+        "meaning_say": "{{Attract}} vì thế có nghĩa là thu hút. {{Attraction}} là sức hút, còn: {{attractive}} là tính từ hấp dẫn.",
+        "chapter": "07:00 Sáng · Tiệm bánh đầu ngõ",
+        "step_label": "07:00 · Sáng ra phố",
+        "dir_label": "← Kéo về gần",
+        "scene": "Lò bánh mì vừa mở cửa phả mùi bơ thơm phức, như thỏi nam châm <b>kéo chân bạn về phía quầy</b>."
       },
       {
         "word": "distract",
@@ -1601,7 +1607,13 @@
         ],
         "icon": "device-mobile-message",
         "anim": "1f635_200d_1f4ab",
-        "literal": "kéo ra xa"
+        "literal": "kéo ra xa",
+        "split_say": "9 giờ ngồi vào bàn học thì điện thoại reo vang. {{Dis}} nghĩa là ra xa, ghép với: {{tract}} là kéo, tiếng chuông giật phắt sự chú ý của bạn văng ra xa khỏi trang sách.",
+        "meaning_say": "{{Distract}} chính là làm xao nhãng, còn danh từ: {{distraction}} là thứ gây mất tập trung.",
+        "chapter": "09:00 Sáng · Ngồi vào bàn học",
+        "step_label": "09:00 · Vào bàn học",
+        "dir_label": "→ Kéo ra xa",
+        "scene": "Vừa mở sách định học bài thì điện thoại nổ chuông ting ting, <b>kéo tâm trí bạn văng ra xa</b>."
       },
       {
         "word": "extract",
@@ -1633,7 +1645,23 @@
         ],
         "icon": "dental",
         "anim": "26fd",
-        "literal": "kéo ra ngoài"
+        "literal": "kéo ra ngoài",
+        "split_say": "Chiều ôn thi gặp ngay bài đọc dài ngoằng. {{Ex}} nghĩa là ra ngoài, ghép với: {{tract}} là kéo, bạn phải kéo phần tinh cốt từ sâu bên trong ra ngoài.",
+        "meaning_say": "{{Extract}} nghĩa là chiết xuất tinh dầu hay trích xuất thông tin, còn: {{extraction}} là sự khai thác.",
+        "chapter": "14:00 Chiều · Giờ luyện Reading",
+        "step_label": "14:00 · Luyện thi",
+        "dir_label": "↑ Kéo ra ngoài",
+        "scene": "Gặp bài đọc dài ngoằng hay nồi sả chưng cất, bạn phải <b>kéo phần tinh cốt từ bên trong ra ngoài</b>.",
+        "senses": [
+          {
+            "tag": "Chiết xuất / Khai thác",
+            "desc": "Kéo tinh dầu từ cây sả, khai thác dầu mỏ từ lòng đất"
+          },
+          {
+            "tag": "Trích xuất / Đoạn trích",
+            "desc": "Kéo thông tin cốt lõi hoặc một đoạn văn ra khỏi sách"
+          }
+        ]
       },
       {
         "word": "contract",
@@ -1665,7 +1693,27 @@
         ],
         "icon": "file-text",
         "anim": "1f91d",
-        "literal": "kéo lại với nhau"
+        "literal": "kéo lại với nhau",
+        "split_say": "4 giờ chiều đi làm, đây là từ thú vị nhất! {{Con}} là cùng nhau, đi với: {{tract}} là kéo, hai bên cùng kéo quyền lợi về một điểm chung để ký kết.",
+        "meaning_say": "{{Contract}} là danh từ bản hợp đồng. {{Contract}} khi làm động từ lại nghĩa là co rút cơ bắp, hoặc kéo mầm bệnh vào người tức là nhiễm bệnh!",
+        "chapter": "16:00 Chiều · Chuyện công sở",
+        "step_label": "16:00 · Công sở",
+        "dir_label": "⇄ Kéo về chung",
+        "scene": "Hai phía cùng <b>kéo quyền lợi về một điểm chung</b> để bắt tay ký kết; hay cơ bắp co rút lại.",
+        "senses": [
+          {
+            "tag": "Danh từ /ˈkɒntrækt/",
+            "desc": "Hai bên kéo về điểm chung = Bản hợp đồng"
+          },
+          {
+            "tag": "Động từ /kənˈtrækt/ (1)",
+            "desc": "Cơ bắp hay kim loại kéo rút lại = Co thắt, co lại"
+          },
+          {
+            "tag": "Động từ /kənˈtrækt/ (2)",
+            "desc": "Cơ thể kéo mầm bệnh vào người = Nhiễm bệnh"
+          }
+        ]
       },
       {
         "word": "subtract",
@@ -1691,7 +1739,19 @@
         "related": [],
         "icon": "minus",
         "anim": "1f4c9",
-        "literal": "kéo bớt xuống"
+        "literal": "kéo bớt xuống",
+        "split_say": "Tối cuối tháng lương vừa về thì hóa đơn ập tới. {{Sub}} nghĩa là xuống dưới, ghép với: {{tract}} là kéo, từng khoản chi cứ thế kéo tụt số dư xuống.",
+        "meaning_say": "{{Subtract}} vì vậy mang nghĩa là trừ đi, lấy tổng số ban đầu kéo bớt đi một phần.",
+        "chapter": "19:00 Tối · Ngày nhận lương",
+        "step_label": "19:00 · Cuối tháng",
+        "dir_label": "↓ Kéo bớt xuống",
+        "scene": "Lương vừa về tài khoản, tiền nhà, tiền ăn, tiền xăng lập tức <b>kéo bớt số dư tụt xuống</b>.",
+        "senses": [
+          {
+            "tag": "Toán học & Chi tiêu",
+            "desc": "Kéo bớt một phần khỏi tổng số ban đầu = Phép trừ, trừ đi"
+          }
+        ]
       },
       {
         "word": "retract",
@@ -1717,7 +1777,19 @@
         "related": [],
         "icon": "arrow-back-up",
         "anim": "1f910",
-        "literal": "kéo ngược trở lại"
+        "literal": "kéo ngược trở lại",
+        "split_say": "Đêm lướt mạng lỡ tay bình luận nóng giận rồi hối hận. {{Re}} nghĩa là ngược lại, đi với: {{tract}} là kéo, bạn ước gì kéo ngược được lời đã nói quay về.",
+        "meaning_say": "{{Retract}} chính là rút lại lời nói, hoặc thu hồi một phát ngôn sai sự thật.",
+        "chapter": "22:00 Đêm · Lỡ lời trên mạng",
+        "step_label": "22:00 · Lướt mạng",
+        "dir_label": "↩ Kéo ngược lại",
+        "scene": "Lỡ đăng bài nói hớ lúc nóng giận, hôm sau chỉ ước <b>kéo ngược lời đã trót nói quay trở lại</b>.",
+        "senses": [
+          {
+            "tag": "Truyền thông & Phát ngôn",
+            "desc": "Kéo ngược lời đã nói về = Rút lại tuyên bố, đính chính"
+          }
+        ]
       },
       {
         "word": "traction",
@@ -1743,7 +1815,23 @@
         "related": [],
         "icon": "wheel",
         "anim": "1f69c",
-        "literal": "sự kéo"
+        "literal": "sự kéo",
+        "split_say": "Khép lại một ngày, muốn tiến lên thì bánh xe không được trượt trong bùn. {{Tract}} là kéo, thêm hậu tố danh từ: {{ion}}, tạo thành lực kéo giúp bánh xe bám chặt mặt đường.",
+        "meaning_say": "{{Traction}} là lực bám đường. {{Gain traction}} trong công việc nghĩa là ý tưởng đã có đà bứt phá và được ủng hộ mạnh mẽ!",
+        "chapter": "23:30 Đêm · Đà bứt phá",
+        "step_label": "23:30 · Khép lại ngày: Bứt phá",
+        "dir_label": "⟳ Lực kéo bám",
+        "scene": "Bánh xe cần <b>lực bám mặt đường</b> để kéo xe vượt bùn lầy; ý tưởng cần đà ủng hộ để bứt phá.",
+        "senses": [
+          {
+            "tag": "Nghĩa vật lý",
+            "desc": "Lực ma sát giúp bánh xe bám chặt mặt đường để kéo xe đi"
+          },
+          {
+            "tag": "Cụm từ gain traction",
+            "desc": "Dự án hay ý tưởng bắt đầu có đà và được ủng hộ mạnh mẽ"
+          }
+        ]
       }
     ],
     "icon": "magnet",
@@ -1751,7 +1839,15 @@
     "duo": [
       "attract",
       "distract"
-    ]
+    ],
+    "duo_say": "Tại sao {{attract}} nghĩa là thu hút, còn {{distract}} lại nghĩa là làm xao nhãng?",
+    "hook_say": "Nhưng nếu chỉ nắm đúng một sợi dây mà lôi ra cả chùm 12 từ vựng nhẹ tênh thì sao? Xem đến cuối video để thử thách phản xạ nhé!",
+    "root_say": "Sợi dây hôm nay là gốc từ: {{tract}}. {{Trahere}} trong tiếng La-tinh chỉ vỏn vẹn một chữ: kéo! Cả 7 từ vựng sắp tới thực chất là trò chơi kéo co trong một ngày của bạn.",
+    "recap_say": "Thấy chưa? Bạn đâu cần học vẹt 7 từ xa lạ, chỉ cần nhớ đúng một chữ kéo! Chụp màn hình ngay để lưu trọn sơ đồ này nhé.",
+    "quiz_say": "Thử phản xạ ngay nào: lốp xe bị mòn sẽ mất đi thứ gì trên đường ướt? Bình luận đáp án A, B hay C xuống dưới nhé!",
+    "cta_say": "Tập sau ta sẽ giải mã gốc từ: {{rupt}}, nghĩa là vỡ tung. Bình luận ngay chữ GỐC TỪ để UpWind gửi tặng bạn trọn bộ sách Học Từ, Từ Gốc nhé!",
+    "story_mode": true,
+    "pain_say": "Tại sao bạn cày hàng trăm từ vựng mà cứ học trước quên sau? Không phải do trí nhớ kém đâu, mà vì não bộ cực ghét phải nhồi nhét những mảnh ghép rời rạc!"
   },
   {
     "id": "rupt",

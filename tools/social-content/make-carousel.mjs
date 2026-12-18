@@ -7,7 +7,7 @@
 //   node make-carousel.mjs rupt --series quiz  # "Đoán từ · gốc từ": question slide, swipe, answer slide (x5)
 //   node make-carousel.mjs spect --max 4     # split big families into parts (FB/IG cap posts at 10-20 images)
 //
-// Slides: duo cover ("Tại sao A…, còn B…?"; bait cover if the family has no duo) -> hook + word wall -> root -> one card per word -> recap -> quiz -> CTA.
+// Slides: duo/pain cover -> hook + word wall -> root -> one card per word -> recap -> quiz -> CTA.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -53,14 +53,20 @@ ${tall ? "" : `
 .duo .dword{font-size:108px}.duorow{margin-top:22px}.duo .dmean{font-size:54px;margin-top:4px}.duo .vs{font-size:40px;margin-top:18px}.duo .qmark{font-size:110px;margin-top:6px}.duo .tag{font-size:40px}
 .rootcard .big{font-size:180px}.rootword{font-size:130px}.core{font-size:76px}
 .recap .row{padding:14px 22px;font-size:38px}.recap .w{font-size:46px}.recap .title{font-size:50px;margin-bottom:22px}
-.quiz .en{font-size:58px}.opt{font-size:52px}.cta .ctalogo{width:220px;height:220px}.cta .big{font-size:84px}`}
-.card .word{font-size:${tall ? 130 : 110}px}
+.quiz .en{font-size:58px}.opt{font-size:52px}.cta .ctalogo{width:220px;height:220px}.cta .big{font-size:84px}
+.s-pain{gap:16px}.s-pain-h1{font-size:58px}.s-vs-box{padding:18px 24px}.s-vs-ico{width:72px;height:72px;font-size:40px}.s-vs-txt{font-size:33px}
+.s-key{gap:14px}.s-key-big{font-size:76px}.s-key-sub{font-size:42px}.s-rope-web{padding:18px}.s-rchip{font-size:36px;padding:6px 16px}
+.s-root{gap:14px}.s-root-top{padding:16px 28px}.s-root-word{font-size:96px}.s-root-core{font-size:48px}.s-day-map{padding:18px 22px}.s-day-step{font-size:25px;padding:8px 14px}
+.s-map{gap:12px}.s-map-head{padding:12px 22px}.s-map-title{font-size:36px}.s-map-row{padding:10px 18px}.s-map-w{font-size:38px}.s-map-m{font-size:30px}`}
+.card .word{font-size:${tall ? 130 : 104}px}
 header{top:46px}
 .card .head,.card .ipa{padding-right:190px}
 .follow br{display:block} main{top:180px;height:${CH - 180 - 190}px}
 .cta .ctalogo{width:170px;height:170px}.nextroot{font-size:110px;margin-top:20px}.nextcore{font-size:62px}
 .nextwords{margin-top:24px}.follow{margin-top:32px;font-size:48px;padding:16px 30px}.nexttag{margin-top:20px}
-.card .ex{margin-top:22px}.card .rel{margin-top:10px;padding:8px 18px}.card .story{margin-top:14px}.card .mean{margin-top:26px}
+.card .ex{margin-top:14px;padding:14px 20px}.card .rel{margin-top:8px;padding:7px 16px;font-size:30px}.card .story{margin-top:10px;font-size:33px}.card .mean{margin-top:16px;font-size:48px}
+.card .parts{margin-top:14px}.card .tile{font-size:52px}
+.card-chap{display:inline-block;font-size:23px;font-weight:800;color:#fff;background:#0b2545;border-radius:999px;padding:5px 16px;margin-bottom:8px}
 .dots{background:#fff;border-radius:999px;padding:4px 18px}
 `;
 
@@ -78,13 +84,16 @@ ${swipe ? `<div class="swipe">${label} ${icon(UI.swipe, 40, 2.6)}</div>` : ""}
 
 function wordCard(f, w, n, total) {
   const rel = (w.related ?? []).map((r) => `<div class="rel"><b>${esc(r.w)}</b> <i>${esc(r.pos)}</i> ${esc(r.vi)}</div>`).join("");
+  const chap = w.chapter ? `<div class="card-chap">${esc(w.chapter)}</div>` : "";
+  const storyLine = w.scene ? w.scene.replace(/<\/?b>/g, "") : w.story;
   return `<div class="card" style="position:relative">
-    ${animEmoji(w.anim ? w : f, 170)}
+    ${animEmoji(w.anim ? w : f, 160)}
+    ${chap}
     <div class="head"><div class="word">${coloredWord(w)}</div></div>
     <div class="ipa">${esc(w.ipa)} · <i>${esc(w.pos)}</i>${w.pos.includes("/") ? "" : ` (${esc(posVi(w.pos))})`}</div>
     ${partsBlocks(w, false)}
     <div><span class="mean a-sweep">${esc(w.meaning)}</span></div>
-    <div class="story">${icon(UI.story, 40)} ${w.literal ? `<b>Nghĩa đen: ${esc(w.literal)}.</b> ${esc(w.story.charAt(0).toUpperCase() + w.story.slice(1))}` : esc(w.story)}</div>
+    <div class="story">${icon(UI.story, 36)} ${w.literal ? `<b>Nghĩa đen: ${esc(w.literal)}.</b> ${esc(storyLine.charAt(0).toUpperCase() + storyLine.slice(1))}` : esc(storyLine)}</div>
     <div class="ex"><div class="en">“${highlight(w.example, w.word)}”</div><div class="vi">${esc(w.example_vi)}</div></div>
     ${rel}
     ${w.trap ? `<div class="trap">${icon(UI.trap, 38)} ${esc(plain(w.trap))}</div>` : ""}
@@ -114,9 +123,10 @@ async function makeOne(browser, family, logo, part) {
 
   const bodies = quiz ? quiz.bodies : [];
   if (quiz);
+  else if (byKind("pain")) bodies.push({ html: byKind("pain"), swipe: "Lướt để giải mã" });
   else if (byKind("duo")) bodies.push({ html: byKind("duo"), swipe: "Lướt để biết vì sao" });
   else if (byKind("bait")) bodies.push({ html: byKind("bait"), swipe: "Lướt để biết vì sao" });
-  if (!quiz) bodies.push({ html: byKind("hook").replace(/<div class="tease[^]*?<\/div>/, ""), swipe: "Cùng học nào" });
+  if (!quiz) bodies.push({ html: byKind("hook").replace(/<div class="(tease|s-key-tease)[^]*?<\/div>/, ""), swipe: "Cùng học nào" });
   if (!quiz) {
     bodies.push({ html: byKind("root") });
     words.forEach((w, i) => bodies.push({ html: wordCard(family, w, i + 1, words.length) }));

@@ -181,6 +181,11 @@ mark{background:#ffd166;color:#0b2545;padding:0 10px;border-radius:12px}
 .offer-cta b{background:#004b9b;color:#fff;border-radius:16px;padding:2px 20px;white-space:nowrap}
 .offer-sub{font-size:36px;line-height:1.35;color:#4a6b8a}
 .offer-sub b{color:#004b9b}
+.video .cta .nexttag{margin-top:0}
+.video .cta .nextroot{margin-top:16px;font-size:116px}
+.video .cta .nextwords{margin-top:24px;flex-wrap:nowrap}
+.video .cta .nextwords .chip{font-size:38px;padding:10px 22px}
+.video .cta .offer{margin-top:32px;padding:28px 34px}
 
 /* carousel extras */
 .swipe{position:absolute;right:70px;bottom:16px;z-index:2;display:flex;align-items:center;gap:10px;font-size:40px;font-weight:800;color:#fff;background:#f2711c;border-radius:999px;padding:12px 30px}
@@ -202,6 +207,105 @@ mark{background:#ffd166;color:#0b2545;padding:0 10px;border-radius:12px}
 .card .rel{font-size:34px;padding:10px 20px;margin-top:16px}
 .card .badge{position:absolute;right:6px;top:6px}
 .card .trap{font-size:36px}
+
+/* ---------- NEW STORYTELLING ARCHITECTURE ---------- */
+/* 1A. Disruption Pain Hook */
+.s-pain{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:24px}
+.s-pain-tag{display:inline-flex;align-items:center;gap:12px;font-size:34px;font-weight:800;color:#fff;background:#b42318;border-radius:999px;padding:10px 28px;letter-spacing:1px}
+.s-pain-h1{font-size:70px;font-weight:800;line-height:1.15;color:#0b2545;letter-spacing:-1.5px;text-wrap:balance}
+.s-pain-h1 em{font-style:normal;color:#f2711c;background:#fff3b0;padding:0 14px;border-radius:16px}
+.s-vs-grid{width:100%;display:grid;grid-template-columns:1fr;gap:20px;margin-top:6px}
+.s-vs-box{background:#fff;border-radius:28px;padding:26px 32px;text-align:left;display:flex;align-items:center;gap:24px;box-shadow:0 14px 32px rgba(11,37,69,.07)}
+.s-vs-box.bad{border:4px solid #fda29b;background:#fffbfa}
+.s-vs-box.good{border:5px solid #004b9b;background:linear-gradient(135deg,#ffffff 0%,#eef8ff 100%)}
+.s-vs-ico{width:88px;height:88px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:800;flex:none}
+.s-vs-box.bad .s-vs-ico{background:#fee4e2;color:#b42318}
+.s-vs-box.good .s-vs-ico{background:#004b9b;color:#fff}
+.s-vs-lbl{font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.s-vs-box.bad .s-vs-lbl{color:#b42318}
+.s-vs-box.good .s-vs-lbl{color:#004b9b}
+.s-vs-txt{font-size:38px;font-weight:700;line-height:1.28;color:#0b2545;text-wrap:balance}
+.s-vs-txt b{color:#f2711c}
+
+/* 1B. Master Key Rope Promise */
+.s-key{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px}
+.s-key-kicker{font-size:34px;font-weight:800;color:#004b9b;background:#e8f6fc;border:3px solid #6ac5e8;border-radius:999px;padding:8px 26px}
+.s-key-big{font-size:88px;font-weight:800;line-height:1.1;letter-spacing:-2px;color:#0b2545}
+.s-key-big span{color:#004b9b;background:#fff3b0;padding:2px 18px;border-radius:20px;border:4px solid #ffd166}
+.s-key-sub{font-size:48px;font-weight:800;color:#f2711c;line-height:1.2}
+.s-rope-web{width:100%;background:#fff;border:4px solid #cfe9f7;border-radius:32px;padding:24px 22px;box-shadow:0 16px 36px rgba(0,75,155,.1)}
+.s-rope-title{font-size:28px;font-weight:800;color:#4a6b8a;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px}
+.s-rope-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px}
+.s-rchip{font-size:40px;font-weight:800;color:#004b9b;background:#f4faff;border:3px solid #9dd5f0;border-radius:18px;padding:8px 18px}
+.s-rchip.main{background:#004b9b;color:#fff;border-color:#004b9b}
+.s-key-tease{font-size:38px;font-weight:800;color:#fff;background:#0b2545;padding:14px 30px;border-radius:999px;display:inline-flex;align-items:center;gap:12px}
+
+/* 2. Master Root + 1-Day Story Map */
+.s-root{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.s-root-top{display:flex;align-items:center;justify-content:center;gap:30px;background:#fff;border:5px solid #004b9b;border-radius:36px;padding:22px 38px;width:100%;box-shadow:0 18px 40px rgba(0,75,155,.14)}
+.s-root-info{text-align:left}
+.s-root-origin{font-size:32px;font-weight:700;color:#4a6b8a;font-style:italic}
+.s-root-word{font-size:118px;font-weight:800;color:#004b9b;line-height:1;letter-spacing:-3px}
+.s-root-core{display:inline-block;font-size:60px;font-weight:800;color:#fff;background:#f2711c;border-radius:18px;padding:6px 24px;margin-top:8px}
+.s-day-map{width:100%;background:#0b2545;color:#fff;border-radius:32px;padding:24px 28px;text-align:left}
+.s-day-head{font-size:30px;font-weight:800;color:#ffd166;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;text-align:center}
+.s-day-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.s-day-step{background:rgba(255,255,255,.1);border:2px solid rgba(106,197,232,.35);border-radius:18px;padding:10px 16px;font-size:29px;font-weight:700;display:flex;align-items:center;gap:10px}
+.s-day-step b{color:#ffd166;margin-left:auto;font-weight:800}
+.s-day-step:last-child{grid-column:1/-1;justify-content:center;background:rgba(242,113,28,.25);border-color:#f2711c}
+
+/* 3A. Story Birth Scene (Beat 1 of each word) */
+.s-birth{width:100%;display:flex;flex-direction:column;gap:20px}
+.s-chap-bar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.s-chap-badge{display:inline-flex;align-items:center;gap:12px;font-size:32px;font-weight:800;color:#fff;background:#0b2545;border-radius:999px;padding:10px 26px}
+.s-chap-dots{display:flex;gap:8px;align-items:center}
+.s-cdot{width:18px;height:18px;border-radius:50%;background:#cfe9f7}
+.s-cdot.done{background:#004b9b}
+.s-cdot.now{width:40px;border-radius:999px;background:#f2711c}
+.s-scene-box{background:#fff;border:4px solid #6ac5e8;border-radius:32px;padding:26px 30px;display:flex;align-items:center;gap:26px;box-shadow:0 18px 40px rgba(0,75,155,.12)}
+.s-scene-emo{flex:none}
+.s-scene-body{text-align:left;flex:1}
+.s-scene-lbl{font-size:24px;font-weight:800;color:#f2711c;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+.s-scene-txt{font-size:40px;font-weight:700;line-height:1.32;color:#0b2545;text-wrap:balance}
+.s-scene-txt b{color:#004b9b;background:#fff3b0;padding:0 8px;border-radius:10px}
+.s-formula-card{background:#0b2545;color:#fff;border-radius:32px;padding:26px 28px;text-align:center}
+.s-fparts{display:flex;align-items:center;justify-content:center;gap:16px}
+.s-fpart{background:#fff;color:#0b2545;border-radius:24px;padding:12px 24px;min-width:200px;border:5px solid var(--c)}
+.s-fpart-t{font-size:68px;font-weight:800;color:var(--c);line-height:1.05}
+.s-fpart-k{font-size:20px;font-weight:800;color:#4a6b8a;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px}
+.s-fpart-v{font-size:32px;font-weight:800;color:#0b2545;margin-top:2px}
+.s-fplus{font-size:58px;font-weight:800;color:#6ac5e8}
+.s-flit{margin-top:18px;font-size:40px;font-weight:800;color:#ffd166;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.s-flit span{background:rgba(255,255,255,.16);color:#fff;font-size:26px;padding:4px 16px;border-radius:999px;text-transform:uppercase;letter-spacing:1px}
+
+/* 3B. Word Mastery & IELTS Context Scene (Beat 2 of each word) */
+.s-mastery{width:100%;display:flex;flex-direction:column;gap:18px}
+.s-mhead{background:#fff;border:4px solid #cfe9f7;border-radius:30px;padding:20px 28px;text-align:center;box-shadow:0 14px 32px rgba(0,75,155,.1)}
+.s-mword{font-size:118px;font-weight:800;letter-spacing:-2.5px;line-height:1.05}
+.s-mword span{display:inline-block}
+.s-mmeta{font-size:38px;color:#4a6b8a;margin-top:4px;font-weight:600}
+.s-mmean{display:inline-block;font-size:52px;font-weight:800;color:#0b2545;padding:6px 24px;border-radius:16px;margin-top:10px}
+.s-msenses{display:flex;flex-direction:column;gap:10px}
+.s-msense{background:#fff;border:3px solid #9dd5f0;border-left:10px solid #004b9b;border-radius:18px;padding:12px 20px;display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;color:#0b2545;text-align:left}
+.s-msense.alt{border-left-color:#f2711c}
+.s-msense b{color:#004b9b;white-space:nowrap}
+.s-msense.alt b{color:#f2711c}
+.s-mex{background:#0b2545;color:#fff;border-radius:26px;padding:22px 28px;text-align:center}
+.s-mex-lbl{font-size:24px;font-weight:800;color:#6ac5e8;text-transform:uppercase;letter-spacing:2.5px;margin-bottom:8px}
+.s-mex-en{font-size:44px;font-weight:700;line-height:1.28}
+.s-mex-vi{font-size:34px;color:#cfe9f7;margin-top:10px;font-weight:600;line-height:1.3}
+
+/* 4. Mindmap Tug-of-War Recap */
+.s-map{width:100%;display:flex;flex-direction:column;gap:16px}
+.s-map-head{background:#0b2545;color:#fff;border-radius:24px;padding:16px 26px;display:flex;align-items:center;justify-content:space-between}
+.s-map-title{font-size:42px;font-weight:800}
+.s-map-title span{color:#ffd166}
+.s-map-save{font-size:28px;font-weight:800;background:#f2711c;color:#fff;padding:8px 20px;border-radius:999px;display:inline-flex;align-items:center;gap:8px}
+.s-map-grid{display:grid;grid-template-columns:auto auto 1fr;row-gap:11px}
+.s-map-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:18px;background:#fff;border:3px solid #cfe9f7;border-radius:18px;padding:12px 20px;align-items:center;text-align:left}
+.s-map-dir{font-size:27px;font-weight:800;color:#f2711c;background:#fff5ed;border:2px solid #ffd8b8;border-radius:12px;padding:6px 14px;text-align:center;white-space:nowrap}
+.s-map-w{font-size:42px;font-weight:800;white-space:nowrap}
+.s-map-m{font-size:34px;font-weight:700;color:#0b2545;line-height:1.2;text-wrap:balance}
 `;
 }
 

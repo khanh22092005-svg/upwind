@@ -65,7 +65,7 @@ def main() -> int:
     tts = Vieneu()
     if sys.argv[1] == "--voices":
         for label, _ in tts.list_preset_voices():
-            print(label)
+            print(label.encode("ascii", "replace").decode("ascii"))
         return 0
 
     with open(sys.argv[1], encoding="utf-8") as f:
