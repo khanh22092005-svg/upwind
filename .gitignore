@@ -7,4 +7,6 @@ dist/
 
 # demo-class voice clips (tools/writing-demo/voice.mjs); the reference recording never goes in git
 tools/writing-demo/.cache/
+tools/reading-test/.cache/
+tools/listening-test/.cache/
 *.ref.wav

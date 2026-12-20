@@ -1,0 +1,600 @@
+import type { ListeningGroup, ListeningPart } from "../types";
+
+export const PART_2: ListeningPart = {
+  id: "part-2",
+  number: 2,
+  title: "Greenway Botanical Gardens Orientation",
+  context: "A volunteer coordinator introduces new weekend volunteers to the gardens and its facilities.",
+  accentLabel: "British English",
+  audioUrl: "/listening-test/exam/part2.mp3",
+  speakers: [
+    {
+      id: "guide",
+      name: "Oliver (Coordinator)",
+      role: "British accent",
+      voice: "en-GB-RyanNeural",
+      fallbackSayVoice: "Daniel",
+      color: "#137343",
+    },
+  ],
+  turns: [
+    {
+      id: "p2-t1",
+      speakerId: "guide",
+      segments: [
+        "Hello everyone, and welcome to Greenway Botanical Gardens! Thanks for giving up your Saturday to volunteer with us.",
+      ],
+    },
+    {
+      id: "p2-t2",
+      speakerId: "guide",
+      segments: [
+        "Before we pick up any tools, let me explain why we started this weekend programme. Some people think it's mainly to cut staffing costs, and last year a few schools asked for extra tours, but ",
+        { evId: "q11", text: "the main reason we launched it was to help older and younger residents connect through shared gardening projects." },
+      ],
+    },
+    {
+      id: "p2-t3",
+      speakerId: "guide",
+      segments: [
+        "About our schedule: we normally open volunteer gates at nine, though during the summer heat ",
+        { evId: "q12", text: "we'll start slightly earlier, at 8.15, and finish by midday." },
+        " Please make sure you sign in at the south entrance first.",
+      ],
+    },
+    {
+      id: "p2-t4",
+      speakerId: "guide",
+      segments: [
+        "As for clothing, we'll lend you gardening gloves and raincoats if the weather turns. The one thing we really must ask you to wear yourself is ",
+        { evId: "q13", text: "sturdy closed-toe boots, because the paths near the pond get very muddy." },
+      ],
+    },
+    {
+      id: "p2-t5",
+      speakerId: "guide",
+      segments: [
+        "Lunch is at noon, and there's a lovely perk: ",
+        { evId: "q14", text: "all volunteers receive a free soup and sandwich voucher for the garden kiosk" },
+        ", though hot drinks from the gift shop aren't included.",
+      ],
+    },
+    {
+      id: "p2-t6",
+      speakerId: "guide",
+      segments: [
+        "Next month, we have a special autumn apple festival. Our original plan was to host it on the third Saturday, but the mayor can't attend then, so ",
+        { evId: "q15", text: "we've moved the festival forward by one week to October the twelfth." },
+      ],
+    },
+    {
+      id: "p2-t7",
+      speakerId: "guide",
+      segments: [
+        "Now, let me quickly update you on five facilities around the gardens so you know where to send visitors today.",
+      ],
+    },
+    {
+      id: "p2-t8",
+      speakerId: "guide",
+      segments: [
+        "First, the ",
+        { evId: "q16", text: "Palm House. A lot of visitors ask about the rare orchids inside, but the glass roof is currently being repaired, so it's completely closed until November." },
+      ],
+    },
+    {
+      id: "p2-t9",
+      speakerId: "guide",
+      segments: [
+        "Right next door is the ",
+        { evId: "q17", text: "Rose Pergola. It's usually our busiest wedding photo spot, and good news — it's now open as usual with a brand-new shaded bench area." },
+      ],
+    },
+    {
+      id: "p2-t10",
+      speakerId: "guide",
+      segments: [
+        "Over near the west lawn you'll find the ",
+        { evId: "q18", text: "Education Centre. It normally hosts weekday school classes, and today we've relocated it temporarily into the old barn while the carpet is replaced." },
+      ],
+    },
+    {
+      id: "p2-t11",
+      speakerId: "guide",
+      segments: [
+        "If families ask about the ",
+        { evId: "q19", text: "Children's Trail, let them know it's open only for guided groups this weekend because we're putting up new wooden signposts along the route." },
+      ],
+    },
+    {
+      id: "p2-t12",
+      speakerId: "guide",
+      segments: [
+        "Finally, the ",
+        { evId: "q20", text: "Seed Shop by the main gate. Visitors no longer need to queue at the counter — we've just introduced an online pre-order pickup desk there to save time." },
+      ],
+    },
+  ],
+};
+
+const STATUS_OPTIONS = [
+  { value: "A", label: "A — Closed for repairs" },
+  { value: "B", label: "B — Open as usual with new seating" },
+  { value: "C", label: "C — Moved to a temporary building" },
+  { value: "D", label: "D — Guided groups only this weekend" },
+  { value: "E", label: "E — Now offering pre-order pickup" },
+  { value: "F", label: "F — Open late until 9 pm" },
+];
+
+export const PART_2_GROUPS: ListeningGroup[] = [
+  {
+    id: "lt-p2-mcq",
+    partId: "part-2",
+    rangeLabel: "Questions 11–15",
+    title: "Multiple Choice",
+    instruction: "Choose the correct letter, A, B or C.",
+    type: "mcq",
+    questions: [
+      {
+        number: 11,
+        partId: "part-2",
+        groupId: "lt-p2-mcq",
+        type: "mcq",
+        prompt: "What was the main reason the volunteer programme started?",
+        options: [
+          { value: "A", label: "To reduce the cost of hiring staff" },
+          { value: "B", label: "To provide extra tours for local schools" },
+          { value: "C", label: "To bring different generations of local people together" },
+        ],
+        answer: ["C"],
+        evidenceId: "q11",
+        evidenceTurnId: "p2-t2",
+        clipStartTurnId: "p2-t2",
+        clipEndTurnId: "p2-t2",
+        evidenceQuote: "the main reason we launched it was to help older and younger residents connect through shared gardening projects.",
+        paraphraseMap: [
+          { transcript: "older and younger residents connect", question: "bring different generations... together" },
+        ],
+        trapCode: "T7",
+        wrongByChoice: {
+          A: {
+            trapCode: "T7",
+            teacherLine: "Bạn chọn “A” — đó chỉ là lời đồn (“Some people think…”) bị bác bỏ ngay sau chữ **“but”**!",
+          },
+          B: {
+            trapCode: "T1",
+            teacherLine: "Bạn chọn “B” — trường học chỉ xin thêm tour thôi, KHÔNG phải lý do chính lập ra chương trình.",
+          },
+          BLANK: {
+            trapCode: "BLANK",
+            teacherLine: "Bạn bỏ trống câu 11. Nghe cụm “the main reason we launched it was…” ở đầu bài!",
+          },
+          DEFAULT: { trapCode: "T7", teacherLine: "Lý do chính nằm ngay sau chữ “but”." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại câu chuyển ý sau chữ “but” của người hướng dẫn.",
+          answerLine: "“older and younger residents connect” diễn đạt lại thành “bring different generations together” → chọn “C”.",
+        },
+        studentQA: [
+          {
+            id: "l11-qa1",
+            tag: "Từ đồng nghĩa",
+            q: "Nghe chữ gì là chốt ngay đáp án C?",
+            a: "Cặp từ rất hay trong IELTS: **“older and younger residents”** = **“different generations”** (các thế hệ khác nhau).",
+          },
+          {
+            id: "l11-qa2",
+            tag: "Mẹo trắc nghiệm",
+            q: "Sao bài nhắc cả 3 phương án A, B, C luôn?",
+            a: "Part 2 cực thích **nhắc đủ cả 3** rồi dùng “Some people think… / but the main reason…” để loại 2 phương án đầu!",
+          },
+        ],
+      },
+      {
+        number: 12,
+        partId: "part-2",
+        groupId: "lt-p2-mcq",
+        type: "mcq",
+        prompt: "What time will summer volunteer sessions begin?",
+        options: [
+          { value: "A", label: "8:15 am" },
+          { value: "B", label: "9:00 am" },
+          { value: "C", label: "12:00 pm" },
+        ],
+        answer: ["A"],
+        evidenceId: "q12",
+        evidenceTurnId: "p2-t3",
+        clipStartTurnId: "p2-t3",
+        clipEndTurnId: "p2-t3",
+        evidenceQuote: "we normally open volunteer gates at nine, though during the summer heat we'll start slightly earlier, at 8.15",
+        paraphraseMap: [{ transcript: "during the summer heat we'll start... at 8.15", question: "summer volunteer sessions begin" }],
+        trapCode: "T4",
+        wrongByChoice: {
+          B: {
+            trapCode: "T4",
+            teacherLine: "Bạn chọn “B (9:00 am)” — đó là giờ **bình thường** (“normally”), mùa hè nóng nên bắt đầu sớm hơn lúc **8:15**!",
+          },
+          C: {
+            trapCode: "T3",
+            teacherLine: "Bạn chọn “C (12:00 pm)” — “midday” là giờ **kết thúc**, không phải giờ bắt đầu!",
+          },
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 12. Chú ý chữ “though during the summer heat”." },
+          DEFAULT: { trapCode: "T4", teacherLine: "Giờ bắt đầu mùa hè nằm ngay sau chữ “though”." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại chỗ người nói đổi giờ bình thường sang giờ mùa hè.",
+          answerLine: "“earlier, at 8.15” là giờ bắt đầu mùa hè → “A”.",
+        },
+        studentQA: [
+          {
+            id: "l12-qa1",
+            tag: "Từ chỉ giờ",
+            q: "“midday” là mấy giờ?",
+            a: "“midday” = **12 giờ trưa** (giờ kết thúc buổi làm tình nguyện, không phải giờ bắt đầu).",
+          },
+          {
+            id: "l12-qa2",
+            tag: "Bẫy thói quen",
+            q: "Từ nào báo hiệu giờ chuẩn bị thay đổi?",
+            a: "Chữ **“though”** sau “normally open at nine” báo hiệu có ngoại lệ mùa hè!",
+          },
+        ],
+      },
+      {
+        number: 13,
+        partId: "part-2",
+        groupId: "lt-p2-mcq",
+        type: "mcq",
+        prompt: "What must volunteers bring and wear themselves?",
+        options: [
+          { value: "A", label: "Gardening gloves" },
+          { value: "B", label: "Raincoats" },
+          { value: "C", label: "Strong closed-toe boots" },
+        ],
+        answer: ["C"],
+        evidenceId: "q13",
+        evidenceTurnId: "p2-t4",
+        clipStartTurnId: "p2-t4",
+        clipEndTurnId: "p2-t4",
+        evidenceQuote: "The one thing we really must ask you to wear yourself is sturdy closed-toe boots",
+        paraphraseMap: [{ transcript: "sturdy closed-toe boots", question: "Strong closed-toe boots" }],
+        trapCode: "T3",
+        wrongByChoice: {
+          A: {
+            trapCode: "T3",
+            teacherLine: "Bạn chọn “A (gloves)” — găng tay được **vườn cho mượn** (“we'll lend you”), không phải tự mang!",
+          },
+          B: {
+            trapCode: "T3",
+            teacherLine: "Bạn chọn “B (raincoats)” — áo mưa cũng do **bên vườn phát mượn**!",
+          },
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 13. Nghe cụm “wear yourself”." },
+          DEFAULT: { trapCode: "T3", teacherLine: "Găng tay và áo mưa được cho mượn; chỉ có giày ủng kín mũi là phải tự mang." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại câu phân biệt đồ được cho mượn và đồ tự mang.",
+          answerLine: "“sturdy” = “strong”, đáp án đúng là “C”.",
+        },
+        studentQA: [
+          {
+            id: "l13-qa1",
+            tag: "Từ vựng",
+            q: "“sturdy” nghĩa là gì?",
+            a: "“sturdy” = **chắc chắn, bền bỉ** — đồng nghĩa trực tiếp với **“strong”** trong đáp án C.",
+          },
+          {
+            id: "l13-qa2",
+            tag: "Bẫy cho mượn",
+            q: "Tại sao đề nhắc cả găng tay và áo mưa?",
+            a: "Hai món đó nằm sau động từ **“lend you”** (cho mượn), bẫy học sinh nghe lướt thấy tên đồ là khoanh!",
+          },
+        ],
+      },
+      {
+        number: 14,
+        partId: "part-2",
+        groupId: "lt-p2-mcq",
+        type: "mcq",
+        prompt: "What benefit do volunteers receive at lunchtime?",
+        options: [
+          { value: "A", label: "A free hot drink from the gift shop" },
+          { value: "B", label: "A free soup and sandwich voucher" },
+          { value: "C", label: "A 50% discount on all garden food" },
+        ],
+        answer: ["B"],
+        evidenceId: "q14",
+        evidenceTurnId: "p2-t5",
+        clipStartTurnId: "p2-t5",
+        clipEndTurnId: "p2-t5",
+        evidenceQuote: "all volunteers receive a free soup and sandwich voucher for the garden kiosk, though hot drinks from the gift shop aren't included.",
+        paraphraseMap: [{ transcript: "free soup and sandwich voucher", question: "A free soup and sandwich voucher" }],
+        trapCode: "T7",
+        wrongByChoice: {
+          A: {
+            trapCode: "T7",
+            teacherLine:
+              "Bạn chọn “A (hot drink)” — dính bẫy bỏ sót chữ phủ định **“aren't included”**! Đồ uống nóng KHÔNG nằm trong suất miễn phí.",
+          },
+          C: {
+            trapCode: "T0",
+            teacherLine: "Bạn chọn “C (50% discount)” — bài không hề nhắc đến mức giảm giá 50% nào!",
+          },
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 14. Nghe lại lợi ích bữa trưa của tình nguyện viên." },
+          DEFAULT: { trapCode: "T7", teacherLine: "Phiếu miễn phí gồm súp và bánh mì sandwich, không kèm đồ uống nóng." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại câu nói về bữa trưa và chữ phủ định ở cuối câu.",
+          answerLine: "Được tặng “free soup and sandwich voucher” → “B”.",
+        },
+        studentQA: [
+          {
+            id: "l14-qa1",
+            tag: "Từ phủ định",
+            q: "Nghe câu có “though... aren't included” phải xử lý sao?",
+            a: "Gạch ngay phương án đứng trước chữ **“aren't included”** — đó là bẫy phủ định cực quen thuộc của Listening Part 2!",
+          },
+          {
+            id: "l14-qa2",
+            tag: "Từ vựng",
+            q: "“perk” trong đoạn này nghĩa là gì?",
+            a: "“perk” = **quyền lợi / phúc lợi thêm** (tương đương chữ **“benefit”** trong câu hỏi).",
+          },
+        ],
+      },
+      {
+        number: 15,
+        partId: "part-2",
+        groupId: "lt-p2-mcq",
+        type: "mcq",
+        prompt: "When will the autumn apple festival take place?",
+        options: [
+          { value: "A", label: "October 12" },
+          { value: "B", label: "October 19" },
+          { value: "C", label: "The last Sunday of October" },
+        ],
+        answer: ["A"],
+        evidenceId: "q15",
+        evidenceTurnId: "p2-t6",
+        clipStartTurnId: "p2-t6",
+        clipEndTurnId: "p2-t6",
+        evidenceQuote: "Our original plan was to host it on the third Saturday... we've moved the festival forward by one week to October the twelfth.",
+        paraphraseMap: [{ transcript: "moved... forward by one week to October the twelfth", question: "October 12" }],
+        trapCode: "T7",
+        wrongByChoice: {
+          B: {
+            trapCode: "T7",
+            teacherLine: "Bạn chọn “B (October 19)” — thứ Bảy thứ 3 là kế hoạch ban đầu, đã được **đẩy sớm 1 tuần** lên ngày **12/10**!",
+          },
+          C: {
+            trapCode: "T0",
+            teacherLine: "Bạn chọn “C” — bài không hề nhắc đến Chủ nhật cuối tháng 10.",
+          },
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 15. Nghe lại ngày mới chốt cuối câu." },
+          DEFAULT: { trapCode: "T7", teacherLine: "Ngày mới được dời sớm sang October the twelfth (12/10)." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại chỗ người nói sửa kế hoạch gốc (“original plan... but...”).",
+          answerLine: "Ngày chốt cuối cùng là “October the twelfth” → chọn “A”.",
+          peerWho: "minh",
+          peerLine: "Thấy cụm “moved forward by one week” là đẩy SỚM lên, chốt thẳng ngày 12/10!",
+        },
+        studentQA: [
+          {
+            id: "l15-qa1",
+            tag: "Cụm từ dễ nhầm",
+            q: "“moved forward” là dời sớm lên hay dời muộn lại?",
+            a: "Trong lịch hẹn tiếng Anh, **“bring/move forward”** = **dời sớm hơn** (từ ngày 19 lên ngày 12). Nếu dời trễ hơn sẽ dùng “push back / postpone”.",
+          },
+          {
+            id: "l15-qa2",
+            tag: "Mẹo nghe ngày",
+            q: "Có cần tính nhẩm thứ Bảy thứ 3 không?",
+            a: "Không cần! Cứ kiên nhẫn nghe hết câu — người nói đọc thẳng luôn **“October the twelfth”**.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "lt-p2-match",
+    partId: "part-2",
+    rangeLabel: "Questions 16–20",
+    title: "Matching Facilities to Current Status",
+    instruction: "What is the current status of each garden facility? Choose the correct letter, A–F.",
+    type: "matching",
+    sharedOptions: STATUS_OPTIONS,
+    questions: [
+      {
+        number: 16,
+        partId: "part-2",
+        groupId: "lt-p2-match",
+        type: "matching",
+        prompt: "Palm House",
+        options: STATUS_OPTIONS,
+        answer: ["A"],
+        evidenceId: "q16",
+        evidenceTurnId: "p2-t8",
+        clipStartTurnId: "p2-t8",
+        clipEndTurnId: "p2-t8",
+        evidenceQuote: "the glass roof is currently being repaired, so it's completely closed until November.",
+        paraphraseMap: [{ transcript: "being repaired, so it's completely closed", question: "Closed for repairs" }],
+        trapCode: "T1",
+        wrongByChoice: {
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 16. Nghe lại thông báo về mái kính nhà kính Palm House." },
+          DEFAULT: { trapCode: "T1", teacherLine: "Nhà kính Palm House đang sửa mái kính và **đóng cửa hoàn toàn** (“A”)." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại thông báo đầu tiên về “Palm House”.",
+          answerLine: "“repaired” + “completely closed” khớp 100% với “A — Closed for repairs”.",
+        },
+        studentQA: [
+          {
+            id: "l16-qa1",
+            tag: "Cách làm Matching",
+            q: "Nên bám theo cột trái (tên khu) hay cột phải (A–F) khi nghe?",
+            a: "Luôn **bám theo cột trái (16–20)** vì audio luôn đi đúng thứ tự từ câu 16 đến 20!",
+          },
+          {
+            id: "l16-qa2",
+            tag: "Từ khóa",
+            q: "Nghe chữ gì là khoanh A ngay?",
+            a: "Cặp từ **“repaired”** và **“closed until November”**.",
+          },
+        ],
+      },
+      {
+        number: 17,
+        partId: "part-2",
+        groupId: "lt-p2-match",
+        type: "matching",
+        prompt: "Rose Pergola",
+        options: STATUS_OPTIONS,
+        answer: ["B"],
+        evidenceId: "q17",
+        evidenceTurnId: "p2-t9",
+        clipStartTurnId: "p2-t9",
+        clipEndTurnId: "p2-t9",
+        evidenceQuote: "it's now open as usual with a brand-new shaded bench area.",
+        paraphraseMap: [{ transcript: "brand-new shaded bench area", question: "new seating" }],
+        trapCode: "T1",
+        wrongByChoice: {
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 17. Chú ý cụm “open as usual”." },
+          DEFAULT: { trapCode: "T1", teacherLine: "“Rose Pergola” đang mở bình thường và có khu ghế ngồi có mái che mới (“B”)." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại mô tả về “Rose Pergola”.",
+          answerLine: "“bench area” = “seating”, nên đáp án là “B”.",
+        },
+        studentQA: [
+          {
+            id: "l17-qa1",
+            tag: "Từ đồng nghĩa",
+            q: "“bench area” đổi thành gì trên đề?",
+            a: "Đổi thành **“seating”** (chỗ ngồi) — gặp rất thường xuyên trong IELTS Listening!",
+          },
+          {
+            id: "l17-qa2",
+            tag: "Nhịp bài nghe",
+            q: "“wedding photo spot” có liên quan đáp án không?",
+            a: "Không nhé, đó chỉ là câu giới thiệu bối cảnh cho tự nhiên thôi.",
+          },
+        ],
+      },
+      {
+        number: 18,
+        partId: "part-2",
+        groupId: "lt-p2-match",
+        type: "matching",
+        prompt: "Education Centre",
+        options: STATUS_OPTIONS,
+        answer: ["C"],
+        evidenceId: "q18",
+        evidenceTurnId: "p2-t10",
+        clipStartTurnId: "p2-t10",
+        clipEndTurnId: "p2-t10",
+        evidenceQuote: "we've relocated it temporarily into the old barn while the carpet is replaced.",
+        paraphraseMap: [{ transcript: "relocated it temporarily into the old barn", question: "Moved to a temporary building" }],
+        trapCode: "T1",
+        wrongByChoice: {
+          A: { trapCode: "T3", teacherLine: "Bạn chọn “A (closed)” — nó không đóng cửa mà được **chuyển tạm** sang nhà kho cũ (“old barn”) trong lúc thay thảm!" },
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 18. Nghe động từ “relocated it temporarily”." },
+          DEFAULT: { trapCode: "T1", teacherLine: "“relocated temporarily into the old barn” khớp với “C”." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại thông báo về “Education Centre”.",
+          answerLine: "“relocated temporarily” = chuyển tạm sang tòa nhà khác → “C”.",
+        },
+        studentQA: [
+          {
+            id: "l18-qa1",
+            tag: "Từ vựng",
+            q: "“relocated” nghĩa là gì?",
+            a: "Nghĩa là **chuyển địa điểm** (= “moved”).",
+          },
+          {
+            id: "l18-qa2",
+            tag: "Phân biệt",
+            q: "Sao thay thảm (“carpet is replaced”) mà không chọn “Closed for repairs”?",
+            a: "Vì bài nói rõ vẫn hoạt động nhưng **ở tạm trong “old barn”** — nên phải là “C”, không phải “A”!",
+          },
+        ],
+      },
+      {
+        number: 19,
+        partId: "part-2",
+        groupId: "lt-p2-match",
+        type: "matching",
+        prompt: "Children's Trail",
+        options: STATUS_OPTIONS,
+        answer: ["D"],
+        evidenceId: "q19",
+        evidenceTurnId: "p2-t11",
+        clipStartTurnId: "p2-t11",
+        clipEndTurnId: "p2-t11",
+        evidenceQuote: "it's open only for guided groups this weekend",
+        paraphraseMap: [{ transcript: "open only for guided groups this weekend", question: "Guided groups only this weekend" }],
+        trapCode: "T5",
+        wrongByChoice: {
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 19. Nghe cụm “only for guided groups”." },
+          DEFAULT: { trapCode: "T5", teacherLine: "Khu này chỉ mở cho nhóm có hướng dẫn viên cuối tuần này → chọn “D”." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại quy định cuối tuần của “Children's Trail”.",
+          answerLine: "“open only for guided groups this weekend” khớp thẳng “D”.",
+        },
+        studentQA: [
+          {
+            id: "l19-qa1",
+            tag: "Bẫy mức độ",
+            q: "Chữ nào cần đặc biệt chú ý ở câu này?",
+            a: "Chữ **“only”** — khách lẻ chưa tự đi được, chỉ đi theo **nhóm có hướng dẫn**.",
+          },
+          {
+            id: "l19-qa2",
+            tag: "Đáp án nhiễu",
+            q: "“F — Open late until 9 pm” có dùng cho câu nào không?",
+            a: "Không nhé! Trong bài Matching luôn có 1 lựa chọn thừa để chống đoán mò.",
+          },
+        ],
+      },
+      {
+        number: 20,
+        partId: "part-2",
+        groupId: "lt-p2-match",
+        type: "matching",
+        prompt: "Seed Shop",
+        options: STATUS_OPTIONS,
+        answer: ["E"],
+        evidenceId: "q20",
+        evidenceTurnId: "p2-t12",
+        clipStartTurnId: "p2-t12",
+        clipEndTurnId: "p2-t12",
+        evidenceQuote: "we've just introduced an online pre-order pickup desk there to save time.",
+        paraphraseMap: [{ transcript: "online pre-order pickup desk", question: "Now offering pre-order pickup" }],
+        trapCode: "T1",
+        wrongByChoice: {
+          BLANK: { trapCode: "BLANK", teacherLine: "Bạn bỏ trống câu 20. Nghe cụm “pre-order pickup desk”." },
+          DEFAULT: { trapCode: "T1", teacherLine: "“Seed Shop” mới mở quầy nhận hàng đặt trước online → chọn “E”." },
+        },
+        coreExplanation: {
+          locateLine: "Nghe lại câu cuối cùng của Part 2 về “Seed Shop”.",
+          answerLine: "“just introduced an online pre-order pickup desk” khớp chính xác “E”.",
+        },
+        studentQA: [
+          {
+            id: "l20-qa1",
+            tag: "Từ khóa",
+            q: "Sao dễ nhận ra đáp án câu cuối này?",
+            a: "Cụm **“pre-order pickup”** xuất hiện gần như nguyên văn trong cả audio lẫn đáp án E!",
+          },
+          {
+            id: "l20-qa2",
+            tag: "Ôn nhanh",
+            q: "Chữ “no longer need to queue” giúp hiểu thêm gì?",
+            a: "Giúp xác nhận đây là **dịch vụ mới tiết kiệm thời gian** (không phải đóng cửa hay dời chỗ).",
+          },
+        ],
+      },
+    ],
+  },
+];

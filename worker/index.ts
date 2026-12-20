@@ -133,11 +133,257 @@ function lessonCodeOf(item: ItemResult & { reason?: string }) {
   return item.reason || item.code;
 }
 
+const MT_COOKIE = "mt_session";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function cleanPhone(raw: unknown): string {
+  return String(raw ?? "").replace(/[\s.\-()]/g, "");
+}
+
+function validateLeadInput(raw: { name?: unknown; email?: unknown; phone?: unknown }):
+  | { ok: true; name: string; email: string; phone: string }
+  | { ok: false; error: string } {
+  const name = String(raw.name ?? "").trim().replace(/\s+/g, " ");
+  const email = String(raw.email ?? "").trim().toLowerCase();
+  const phone = cleanPhone(raw.phone);
+  if (name.length < 2 || name.length > 100) return { ok: false, error: "Họ và tên cần từ 2 đến 100 ký tự" };
+  if (!EMAIL_RE.test(email) || email.length > 160) return { ok: false, error: "Email chưa đúng định dạng" };
+  if (!/^\+?\d{9,12}$/.test(phone)) return { ok: false, error: "Số điện thoại cần từ 9 đến 12 chữ số" };
+  return { ok: true, name, email, phone };
+}
+
+async function makeMockCookie(env: Env, lid: number, secure: boolean) {
+  const payload = b64url(enc.encode(JSON.stringify({ mt: 1, lid })));
+  const value = `${payload}.${await hmac(env.SESSION_SECRET, payload)}`;
+  return `${MT_COOKIE}=${value}; Path=/api/mock-test; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Lax; Max-Age=${60 * 60 * 24 * 180}`;
+}
+
+async function readMockSession(env: Env, req: Request): Promise<number | null> {
+  const m = (req.headers.get("cookie") || "").match(new RegExp(`${MT_COOKIE}=([^;]+)`));
+  if (!m) return null;
+  const [payload, sig] = m[1].split(".");
+  if (!payload || !sig || !safeEqual(sig, await hmac(env.SESSION_SECRET, payload))) return null;
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(fromB64url(payload))) as { mt?: number; lid?: number };
+    return parsed.mt === 1 && typeof parsed.lid === "number" ? parsed.lid : null;
+  } catch {
+    return null;
+  }
+}
+
+interface UtmFields {
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  utm_content: string | null;
+  utm_term: string | null;
+  referrer: string | null;
+}
+
+function cleanStr(raw: unknown, max = 120): string | null {
+  const s = String(raw ?? "").trim();
+  return s ? s.slice(0, max) : null;
+}
+
+function cleanUtm(raw: unknown): UtmFields {
+  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    utm_source: cleanStr(obj.utm_source),
+    utm_medium: cleanStr(obj.utm_medium),
+    utm_campaign: cleanStr(obj.utm_campaign),
+    utm_content: cleanStr(obj.utm_content),
+    utm_term: cleanStr(obj.utm_term),
+    referrer: cleanStr(obj.referrer),
+  };
+}
+
+async function upsertMockLead(
+  env: Env,
+  lead: { name: string; email: string; phone: string },
+  utm?: UtmFields,
+) {
+  const now = nowIso();
+  const u = utm ?? cleanUtm(null);
+  await env.DB.prepare(
+    `INSERT INTO mock_leads (
+       name, email, phone, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, created_at, updated_at
+     )
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET
+       name = excluded.name,
+       phone = excluded.phone,
+       updated_at = excluded.updated_at,
+       utm_source = COALESCE(mock_leads.utm_source, excluded.utm_source),
+       utm_medium = COALESCE(mock_leads.utm_medium, excluded.utm_medium),
+       utm_campaign = COALESCE(mock_leads.utm_campaign, excluded.utm_campaign),
+       utm_content = COALESCE(mock_leads.utm_content, excluded.utm_content),
+       utm_term = COALESCE(mock_leads.utm_term, excluded.utm_term),
+       referrer = COALESCE(mock_leads.referrer, excluded.referrer)`,
+  )
+    .bind(
+      lead.name,
+      lead.email,
+      lead.phone,
+      u.utm_source,
+      u.utm_medium,
+      u.utm_campaign,
+      u.utm_content,
+      u.utm_term,
+      u.referrer,
+      now,
+      now,
+    )
+    .run();
+  return env.DB.prepare("SELECT id, name, email, phone FROM mock_leads WHERE email = ?")
+    .bind(lead.email)
+    .first<{ id: number; name: string; email: string; phone: string }>();
+}
+
+async function mockTestApi(
+  req: Request,
+  env: Env,
+  url: URL,
+  path: string,
+  method: string,
+  body: <T>() => Promise<T>,
+): Promise<Response> {
+  const secure = url.protocol === "https:";
+
+  if (method === "POST" && path === "/api/mock-test/register") {
+    const raw = await body<{ name?: unknown; email?: unknown; phone?: unknown; utm?: unknown }>();
+    const v = validateLeadInput(raw);
+    if (!v.ok) return fail(400, v.error);
+    const student = await upsertMockLead(env, v, cleanUtm(raw.utm));
+    if (!student) return fail(500, "Không lưu được thông tin học viên");
+    return json(
+      { ok: true, student },
+      200,
+      { "set-cookie": await makeMockCookie(env, student.id, secure) },
+    );
+  }
+
+  if (method === "POST" && path === "/api/mock-test/event") {
+    const b = await body<{
+      event?: unknown;
+      page?: unknown;
+      target?: unknown;
+      visitorId?: unknown;
+      utm?: unknown;
+    }>();
+    const event = cleanStr(b.event, 48);
+    if (!event) return fail(400, "Thiếu tên sự kiện");
+    const page = cleanStr(b.page, 80) ?? "/";
+    const target = cleanStr(b.target, 80);
+    const visitorId = cleanStr(b.visitorId, 48);
+    const u = cleanUtm(b.utm);
+    const leadId = await readMockSession(env, req);
+    await env.DB.prepare(
+      `INSERT INTO mock_events (
+         event, page, target, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, visitor_id, lead_id, created_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+      .bind(
+        event,
+        page,
+        target,
+        u.utm_source,
+        u.utm_medium,
+        u.utm_campaign,
+        u.utm_content,
+        u.utm_term,
+        u.referrer,
+        visitorId,
+        leadId,
+        nowIso(),
+      )
+      .run();
+    return json({ ok: true });
+  }
+
+  if (method === "GET" && path === "/api/mock-test/me") {
+    const lid = await readMockSession(env, req);
+    if (!lid) return json({ student: null });
+    const student = await env.DB.prepare("SELECT id, name, email, phone FROM mock_leads WHERE id = ?")
+      .bind(lid)
+      .first<{ id: number; name: string; email: string; phone: string }>();
+    return json({ student: student ?? null });
+  }
+
+  if (method === "POST" && path === "/api/mock-test/logout") {
+    return json(
+      { ok: true },
+      200,
+      { "set-cookie": `${MT_COOKIE}=; Path=/api/mock-test; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Lax; Max-Age=0` },
+    );
+  }
+
+  if (method === "POST" && path === "/api/mock-test/submit") {
+    const b = await body<{
+      testId?: unknown;
+      skill?: unknown;
+      score?: unknown;
+      total?: unknown;
+      band?: unknown;
+      timeSpentSeconds?: unknown;
+      wrongNumbers?: unknown;
+      topTraps?: unknown;
+      answers?: unknown;
+      student?: { name?: unknown; email?: unknown; phone?: unknown };
+    }>();
+
+    let leadId = await readMockSession(env, req);
+    if (!leadId && b.student) {
+      const v = validateLeadInput(b.student);
+      if (v.ok) {
+        const lead = await upsertMockLead(env, v);
+        leadId = lead?.id ?? null;
+      }
+    }
+    if (!leadId) return fail(401, "Chưa đăng nhập thông tin học viên");
+
+    const testId = String(b.testId ?? "").slice(0, 80);
+    const skill = String(b.skill ?? "").slice(0, 20);
+    const score = Number(b.score ?? 0);
+    const total = Number(b.total ?? 40);
+    const band = Number(b.band ?? 0);
+    const timeSpent = Math.max(0, Math.round(Number(b.timeSpentSeconds ?? 0)));
+    if (!testId || !skill) return fail(400, "Thiếu thông tin bài thi");
+
+    const res = await env.DB.prepare(
+      `INSERT INTO mock_attempts
+       (lead_id, test_id, skill, score, total, band, time_spent_seconds, wrong_numbers, top_traps, answers, submitted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+      .bind(
+        leadId,
+        testId,
+        skill,
+        score,
+        total,
+        band,
+        timeSpent,
+        JSON.stringify(Array.isArray(b.wrongNumbers) ? b.wrongNumbers : []),
+        JSON.stringify(Array.isArray(b.topTraps) ? b.topTraps : []),
+        JSON.stringify(b.answers && typeof b.answers === "object" ? b.answers : {}),
+        nowIso(),
+      )
+      .run();
+
+    return json({ ok: true, attemptId: res.meta.last_row_id ?? null });
+  }
+
+  return fail(404, "Không có trang này");
+}
+
 // ---------- routes ----------
 async function handle(req: Request, env: Env, url: URL): Promise<Response> {
   const path = url.pathname.replace(/\/+$/, "");
   const method = req.method;
   const body = async <T>() => (await req.json().catch(() => ({}))) as T;
+
+  if (path.startsWith("/api/mock-test/")) {
+    return mockTestApi(req, env, url, path, method, body);
+  }
 
   // Public: list students of a class once the class code is right.
   if (method === "POST" && path === "/api/class") {
@@ -434,6 +680,108 @@ async function teacher(req: Request, env: Env, path: string, method: string, bod
     }
     if (stmts.length) await env.DB.batch(stmts);
     return json({ ok: true, submissionId: sub!.id, errors: stmts.length });
+  }
+
+  if (method === "GET" && path === "/api/teacher/mock-attempts") {
+    const { results } = await env.DB.prepare(
+      `SELECT a.id, a.test_id, a.skill, a.score, a.total, a.band, a.time_spent_seconds,
+              a.wrong_numbers, a.top_traps, a.submitted_at,
+              l.id AS lead_id, l.name, l.email, l.phone, l.utm_source, l.utm_campaign
+         FROM mock_attempts a
+         JOIN mock_leads l ON l.id = a.lead_id
+        ORDER BY a.submitted_at DESC
+        LIMIT 200`,
+    ).all();
+    return json({ attempts: results });
+  }
+
+  if (method === "GET" && path === "/api/teacher/mock-analytics") {
+    const rawDays = Number(new URL(req.url).searchParams.get("days") || "30");
+    const days = Number.isFinite(rawDays) ? Math.min(365, Math.max(1, Math.round(rawDays))) : 30;
+    const since = new Date(Date.now() - days * 86400_000).toISOString();
+
+    const [totals, leadsCount, attemptsCount, byEvent, byPage, byClick, byUtm, leadsByUtm, recentEvents] =
+      await Promise.all([
+        env.DB.prepare(
+          "SELECT COUNT(*) AS events, COUNT(DISTINCT visitor_id) AS uniqueVisitors FROM mock_events WHERE created_at >= ?",
+        )
+          .bind(since)
+          .first<{ events: number; uniqueVisitors: number }>(),
+        env.DB.prepare("SELECT COUNT(*) AS leads FROM mock_leads WHERE created_at >= ?")
+          .bind(since)
+          .first<{ leads: number }>(),
+        env.DB.prepare("SELECT COUNT(*) AS attempts FROM mock_attempts WHERE submitted_at >= ?")
+          .bind(since)
+          .first<{ attempts: number }>(),
+        env.DB.prepare(
+          "SELECT event, COUNT(*) AS count FROM mock_events WHERE created_at >= ? GROUP BY event ORDER BY count DESC",
+        )
+          .bind(since)
+          .all(),
+        env.DB.prepare(
+          "SELECT page, COUNT(*) AS count FROM mock_events WHERE created_at >= ? AND event = 'page_view' GROUP BY page ORDER BY count DESC",
+        )
+          .bind(since)
+          .all(),
+        env.DB.prepare(
+          "SELECT event, target, COUNT(*) AS count FROM mock_events WHERE created_at >= ? AND target IS NOT NULL GROUP BY event, target ORDER BY count DESC LIMIT 40",
+        )
+          .bind(since)
+          .all(),
+        env.DB.prepare(
+          `SELECT COALESCE(utm_source, '(direct)') AS utm_source,
+                  COALESCE(utm_medium, '') AS utm_medium,
+                  COALESCE(utm_campaign, '') AS utm_campaign,
+                  COUNT(*) AS events,
+                  COUNT(DISTINCT visitor_id) AS visitors,
+                  SUM(CASE WHEN event = 'page_view' THEN 1 ELSE 0 END) AS pageViews
+             FROM mock_events
+            WHERE created_at >= ?
+            GROUP BY utm_source, utm_medium, utm_campaign
+            ORDER BY pageViews DESC, events DESC
+            LIMIT 50`,
+        )
+          .bind(since)
+          .all(),
+        env.DB.prepare(
+          `SELECT COALESCE(utm_source, '(direct)') AS utm_source,
+                  COALESCE(utm_campaign, '') AS utm_campaign,
+                  COUNT(*) AS leads
+             FROM mock_leads
+            WHERE created_at >= ?
+            GROUP BY utm_source, utm_campaign
+            ORDER BY leads DESC
+            LIMIT 50`,
+        )
+          .bind(since)
+          .all(),
+        env.DB.prepare(
+          `SELECT id, event, page, target, utm_source, utm_medium, utm_campaign, referrer, visitor_id, created_at
+             FROM mock_events
+            WHERE created_at >= ?
+            ORDER BY created_at DESC
+            LIMIT 50`,
+        )
+          .bind(since)
+          .all(),
+      ]);
+
+    return json({
+      days,
+      since,
+      totals: {
+        events: totals?.events ?? 0,
+        uniqueVisitors: totals?.uniqueVisitors ?? 0,
+        leads: leadsCount?.leads ?? 0,
+        attempts: attemptsCount?.attempts ?? 0,
+      },
+      byEvent: byEvent.results,
+      byPage: byPage.results,
+      byClick: byClick.results,
+      byUtm: byUtm.results,
+      leadsByUtm: leadsByUtm.results,
+      recentEvents: recentEvents.results,
+    });
   }
 
   m = path.match(/^\/api\/teacher\/submissions\/(\d+)\/reset$/);
