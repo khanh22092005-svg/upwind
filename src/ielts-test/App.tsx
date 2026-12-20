@@ -87,7 +87,7 @@ const CATALOG: TestCard[] = [
     skillLabel: "Listening",
     title: "IELTS Listening · Full Mock Test #1",
     meta: "4 Parts · 40 câu · 30 phút · Đa giọng Anh–Úc–Mỹ",
-    desc: "Harbourview Club · Botanical Gardens · Marine Microplastics · Underground Farming. Có kiểm tra tai nghe, ẩn transcript khi thi, nộp xong phát lại đúng 5–10s dẫn chứng kèm spotlight Transcript!",
+    desc: "Harbourview Club · Botanical Gardens · Marine Microplastics · Underground Farming. Có kiểm tra tai nghe, ẩn transcript khi thi, nộp xong phát lại đúng 5–10s dẫn chứng và chỉ thẳng câu trong Transcript!",
     tags: ["Sẵn sàng", "Audio thật", "So Transcript"],
     href: "/listening-test/",
     status: "live",
@@ -105,7 +105,7 @@ const CATALOG: TestCard[] = [
     href: "/reading-test/",
     status: "live",
     storageKey: "upwind-reading-test-v1",
-    highlights: ["Báo cáo lỗi theo từng bẫy dễ hiểu", "Đèn spotlight + laser trên đề", "Hỏi thêm hiện thẳng sân khấu"],
+    highlights: ["Báo cáo lỗi theo từng bẫy dễ hiểu", "Chỉ thẳng câu dẫn chứng trên đề", "Hỏi thêm hiện thẳng sân khấu"],
   },
   {
     id: "wt-1",

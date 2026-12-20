@@ -65,19 +65,19 @@ a {
 .hub-main {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 28px 18px calc(56px + env(safe-area-inset-bottom));
+  padding: 20px 18px calc(56px + env(safe-area-inset-bottom));
 }
 
 .hub-hero {
   display: grid;
-  grid-template-columns: 0.95fr 1.2fr;
-  gap: 24px;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
   align-items: center;
   background: var(--uw-card);
   border-radius: var(--uw-r-lg);
-  padding: 26px 28px;
+  padding: 24px 28px;
   box-shadow: var(--uw-shadow-card);
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .hub-hero h1 {
@@ -103,152 +103,382 @@ a {
   flex-wrap: wrap;
 }
 
-.hub-hero-demo {
-  display: grid;
-  gap: 14px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
+/* Simplified screenshot-style Review Stage mockup */
+.hub-stage-mockup {
+  width: 620px;
+  zoom: 0.79;
+  justify-self: end;
+  border-radius: var(--uw-r-lg);
+  overflow: hidden;
+  border: 1.5px solid #c3d6e8;
+  box-shadow: 0 14px 32px rgba(15, 50, 100, 0.13);
+  background: #ffffff;
+  text-align: left;
 }
 
-.hub-demo-teacher {
+/* 1. Mini Exam Top Bar */
+.hub-mock-topbar {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 15px;
+  background: #ffffff;
+  border-bottom: 1.5px solid #d5e3f0;
+  font-size: 12px;
+  font-weight: 800;
 }
 
-.hub-demo-avatar {
+.hub-mock-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--uw-navy);
+  white-space: nowrap;
+}
+
+.hub-mock-part-pill {
+  background: var(--uw-blue);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 11px;
+  border-radius: var(--uw-r-pill);
+  white-space: nowrap;
+}
+
+.hub-mock-band-pill {
+  background: var(--uw-green-soft);
+  color: var(--uw-green);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 10px;
+  border-radius: var(--uw-r-pill);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 2. Top Comic Teacher Dock */
+.hub-mock-dock {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px 14px;
+  background: linear-gradient(180deg, #eef6fc 0%, #f8fbfe 100%);
+  border-bottom: 2px solid #c6daed;
+}
+
+.hub-mock-avatar {
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 78px;
+  width: 68px;
 }
 
-.hub-demo-name {
+.hub-mock-name {
   display: inline-block;
   background: var(--uw-navy);
   color: #ffffff;
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
-  padding: 4px 8px;
+  padding: 3px 7px;
   border-radius: var(--uw-r-pill);
   white-space: nowrap;
 }
 
-.hub-demo-bubble {
+.hub-mock-bubble {
   position: relative;
   flex: 1;
   min-width: 0;
-  background: var(--uw-card);
+  background: #ffffff;
   border: 2px solid var(--uw-blue);
-  border-radius: var(--uw-r-md);
-  padding: 12px 14px 10px;
+  border-radius: 14px;
+  padding: 12px 15px 11px;
 }
 
-.hub-demo-bubble::before,
-.hub-demo-bubble::after {
+.hub-mock-bubble::before,
+.hub-mock-bubble::after {
   content: "";
   position: absolute;
-  top: 22px;
+  top: 26px;
   width: 0;
   height: 0;
   border-style: solid;
 }
 
-.hub-demo-bubble::before {
+.hub-mock-bubble::before {
   left: -10px;
-  border-width: 8px 10px 8px 0;
+  border-width: 7px 10px 7px 0;
   border-color: transparent var(--uw-blue) transparent transparent;
 }
 
-.hub-demo-bubble::after {
+.hub-mock-bubble::after {
   left: -7px;
-  top: 24px;
-  border-width: 6px 8px 6px 0;
-  border-color: transparent var(--uw-card) transparent transparent;
+  top: 28px;
+  border-width: 5px 8px 5px 0;
+  border-color: transparent #ffffff transparent transparent;
 }
 
-.hub-demo-pills {
+.hub-mock-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
 }
 
-.hub-demo-pill {
+.hub-mock-pill {
   display: inline-flex;
   align-items: center;
   font-size: 11px;
   font-weight: 800;
-  padding: 3px 9px;
+  line-height: 1;
+  padding: 3px 8px;
   border-radius: var(--uw-r-pill);
-  background: var(--uw-soft);
-  color: var(--uw-blue);
+  white-space: nowrap;
 }
 
-.hub-demo-pill.warn {
+.hub-mock-pill.is-navy {
+  background: var(--uw-navy);
+  color: #ffffff;
+}
+
+.hub-mock-pill.is-wrong {
+  background: var(--uw-red-soft);
+  color: var(--uw-red);
+}
+
+.hub-mock-pill.is-warn {
   background: var(--uw-amber-soft);
   color: var(--uw-amber);
 }
 
-.hub-demo-speech {
+.hub-mock-speech {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.54;
   color: var(--uw-ink);
   font-weight: 600;
 }
 
-.hub-demo-speech b {
+.hub-mock-speech b {
   color: var(--uw-navy);
   font-weight: 800;
 }
 
-.hub-demo-voice-note {
+.hub-mock-cues {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.hub-mock-cue {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 8px;
-  font-size: 12px;
-  font-weight: 700;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--uw-r-pill);
+  border: 1px solid #d5e2ef;
+  background: #f4f8fc;
   color: var(--uw-muted);
+  white-space: nowrap;
 }
 
-.hub-demo-stage {
+.hub-mock-cue.is-play {
+  background: var(--uw-blue);
+  border-color: var(--uw-blue);
+  color: #ffffff;
+}
+
+.hub-mock-cue.is-replay {
+  background: var(--uw-soft);
+  border-color: #9ec5e6;
+  color: var(--uw-blue);
+}
+
+.hub-mock-cue.is-ask {
+  background: var(--uw-orange-soft);
+  border-color: #f4c1a0;
+  color: var(--uw-orange);
+}
+
+.hub-mock-cue.is-audio {
+  padding: 4px 6px;
+  color: var(--uw-blue);
+}
+
+/* 3. Dimmed Split-Pane Exam Canvas + Bright Spotlight Cutouts */
+.hub-mock-canvas {
   display: grid;
   grid-template-columns: 1.12fr 1fr;
-  gap: 10px;
-  align-items: stretch;
+  background: #c7d4e2;
+  position: relative;
 }
 
-.hub-demo-card {
-  background: var(--uw-tint);
-  border: 0;
-  border-radius: var(--uw-r-md);
-  padding: 12px 13px;
+.hub-mock-col {
+  padding: 12px 14px 15px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 28px;
+  min-width: 0;
 }
 
-.hub-demo-card-head {
+.hub-mock-col + .hub-mock-col {
+  border-left: 1.5px solid #adbed0;
+}
+
+.hub-mock-dim-item {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.34);
+  color: #46586e;
+  opacity: 0.72;
+  font-size: 11px;
+  line-height: 1.32;
+}
+
+.hub-mock-dim-item p {
+  margin: 2px 0 0;
+  font-family: var(--uw-serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-mock-dim-item.is-q-dim p {
+  font-family: var(--uw-font);
+  font-weight: 700;
+}
+
+.hub-mock-dim-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #3f5166;
+}
+
+.hub-mock-dim-qrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hub-mock-dim-num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: #61748a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hub-mock-dim-ok {
+  font-size: 11px;
+  font-weight: 800;
+  color: #166534;
+  background: rgba(232, 246, 238, 0.85);
+  padding: 2px 7px;
+  border-radius: var(--uw-r-pill);
+}
+
+/* Bright White Spotlight Cards */
+.hub-mock-spotlight {
+  position: relative;
+  background: #ffffff;
+  border-radius: 11px;
+  padding: 13px 14px;
+  box-shadow: 0 10px 24px rgba(15, 50, 100, 0.24);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hub-mock-spotlight.is-evidence {
+  border: 2.5px solid #e09100;
+}
+
+.hub-mock-spotlight.is-question {
+  border: 2.5px solid var(--uw-blue);
+}
+
+/* Signature Top-Right Orange Laser Pointer */
+.hub-mock-laser {
+  position: absolute;
+  top: -1px;
+  right: 12px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hub-mock-laser-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--uw-orange);
+  border: 2px solid #ffffff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 6px rgba(15, 50, 100, 0.34);
+}
+
+.hub-mock-laser-ring {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid var(--uw-orange);
+  transform: translate(-50%, -50%);
+  animation: hub-laser-pulse 1.5s ease-out infinite;
+}
+
+.hub-mock-laser-tag {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+  background: var(--uw-orange);
+  padding: 3px 8px;
+  border-radius: var(--uw-r-pill);
+  box-shadow: 0 4px 10px rgba(15, 50, 100, 0.26);
+}
+
+@keyframes hub-laser-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+.hub-mock-ev-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.hub-demo-card-title {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--uw-blue);
-}
-
-.hub-demo-speaker {
+.hub-mock-speaker {
   font-size: 11px;
   font-weight: 800;
   color: var(--uw-navy);
@@ -257,15 +487,21 @@ a {
   border-radius: var(--uw-r-pill);
 }
 
-.hub-demo-quote {
+.hub-mock-ev-meta {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--uw-blue);
+}
+
+.hub-mock-quote {
   margin: 0;
   font-family: var(--uw-serif);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.66;
   color: var(--uw-ink);
 }
 
-.hub-demo-trap {
+.hub-mock-trap {
   background: var(--uw-red-soft);
   color: var(--uw-red);
   text-decoration: line-through;
@@ -274,97 +510,106 @@ a {
   border-radius: 4px;
 }
 
-.hub-demo-evidence-box {
-  position: relative;
-  margin-top: 8px;
-  padding: 13px 11px 9px;
-  background: #fff6d1;
-  border: 0;
-  border-radius: var(--uw-r-sm);
-}
-
-.hub-demo-evidence-tag {
-  position: absolute;
-  right: 8px;
-  top: -10px;
-  font-family: var(--uw-font);
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
-  color: #ffffff;
-  background: var(--uw-orange);
-  padding: 3px 8px;
-  border-radius: var(--uw-r-pill);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.hub-demo-evidence-text {
-  margin: 2px 0 0;
-  font-family: var(--uw-serif);
-  font-size: 13px;
+.hub-mock-hl {
+  background: #ffe999;
+  color: var(--uw-navy);
   font-weight: 600;
-  line-height: 1.55;
-  color: var(--uw-navy);
+  padding: 1px 4px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
-.hub-demo-q-prompt {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--uw-navy);
-  font-weight: 700;
-}
-
-.hub-demo-opts {
+.hub-mock-q-head {
   display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
   gap: 7px;
 }
 
-.hub-demo-opt {
+.hub-mock-q-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--uw-blue);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.hub-mock-q-prompt {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--uw-navy);
+}
+
+.hub-mock-q-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--uw-red);
+  background: var(--uw-red-soft);
+  padding: 3px 7px;
+  border-radius: var(--uw-r-pill);
+  white-space: nowrap;
+}
+
+.hub-mock-opts {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.hub-mock-opt {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
   padding: 8px 10px;
-  border-radius: var(--uw-r-sm);
-  border: 0;
-  font-size: 12.5px;
-  line-height: 1.35;
+  border-radius: 8px;
+  font-size: 11.5px;
+  line-height: 1.3;
 }
 
-.hub-demo-opt.wrong {
+.hub-mock-opt.wrong {
   background: var(--uw-red-soft);
+  border: 1.5px solid #f0aca5;
   color: var(--uw-ink);
 }
 
-.hub-demo-opt.right {
+.hub-mock-opt.right {
   background: var(--uw-green-soft);
+  border: 1.5px solid #8ecfadb3;
   color: var(--uw-ink);
 }
 
-.hub-demo-opt-text {
+.hub-mock-opt-text {
   font-weight: 700;
 }
 
-.hub-demo-opt-tag {
+.hub-mock-opt-badge {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: var(--uw-r-pill);
+  background: #ffffff;
 }
 
-.hub-demo-opt-tag.wrong {
-  background: #ffffff;
+.hub-mock-opt-badge.wrong {
   color: var(--uw-red);
 }
 
-.hub-demo-opt-tag.right {
-  background: #ffffff;
+.hub-mock-opt-badge.right {
   color: var(--uw-green);
 }
 
@@ -603,10 +848,15 @@ a {
   border: 1.5px dashed #cbd5e1;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 920px) {
   .hub-hero {
     grid-template-columns: 1fr;
     padding: 20px;
+  }
+  .hub-stage-mockup {
+    width: 100%;
+    zoom: 1;
+    justify-self: stretch;
   }
   .hub-grid {
     grid-template-columns: 1fr;
@@ -630,40 +880,52 @@ a {
   .hub-main {
     padding: 16px 14px calc(48px + env(safe-area-inset-bottom));
   }
-  .hub-hero-demo {
-    padding: 12px;
-    gap: 12px;
+  .hub-mock-topbar {
+    padding: 8px 10px;
+    font-size: 11px;
   }
-  .hub-demo-teacher {
+  .hub-mock-part-pill {
+    display: none;
+  }
+  .hub-mock-dock {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    padding: 10px 12px 12px;
   }
-  .hub-demo-avatar {
+  .hub-mock-avatar {
     flex-direction: row;
     width: auto;
     gap: 8px;
   }
-  .hub-demo-avatar .rt-standing-actor {
-    width: 52px !important;
-    height: 60px !important;
+  .hub-mock-avatar .rt-standing-actor {
+    width: 50px !important;
+    height: 58px !important;
   }
-  .hub-demo-bubble {
-    padding: 10px 12px;
+  .hub-mock-bubble {
+    padding: 10px 11px;
   }
-  .hub-demo-bubble::before {
-    left: 20px;
+  .hub-mock-bubble::before {
+    left: 18px;
     top: -10px;
-    border-width: 0 8px 10px 8px;
+    border-width: 0 7px 10px 7px;
     border-color: transparent transparent var(--uw-blue) transparent;
   }
-  .hub-demo-bubble::after {
-    left: 22px;
+  .hub-mock-bubble::after {
+    left: 20px;
     top: -7px;
-    border-width: 0 6px 8px 6px;
-    border-color: transparent transparent var(--uw-card) transparent;
+    border-width: 0 5px 8px 5px;
+    border-color: transparent transparent #ffffff transparent;
   }
-  .hub-demo-stage {
+  .hub-mock-canvas {
     grid-template-columns: 1fr;
+  }
+  .hub-mock-col {
+    padding: 10px 11px 12px;
+    gap: 26px;
+  }
+  .hub-mock-col + .hub-mock-col {
+    border-left: 0;
+    border-top: 1.5px solid #adbed0;
   }
 }

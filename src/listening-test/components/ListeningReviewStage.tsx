@@ -467,8 +467,8 @@ export function ListeningReviewStage({
               className={"rt-chip-ctl" + (spotlightOn ? " on" : "")}
               onClick={onToggleSpotlight}
               aria-pressed={spotlightOn}
-              aria-label={spotlightOn ? "Tắt đèn spotlight" : "Bật đèn spotlight"}
-              title="Bật / tắt đèn spotlight"
+              aria-label={spotlightOn ? "Tắt làm mờ nền xung quanh" : "Bật làm mờ nền xung quanh"}
+              title="Làm mờ nền để tập trung vào câu đang chữa"
             >
               <TargetIcon size={13} />
             </button>

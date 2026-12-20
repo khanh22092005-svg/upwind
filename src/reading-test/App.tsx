@@ -591,7 +591,7 @@ export default function App() {
             </div>
             <div>
               <b>3. Đầy đủ giọng chữa cho cả 40 câu</b>
-              <p>Cô Anh Thư chỉ đèn spotlight &amp; laser ngay trên câu dẫn chứng — kể cả câu đúng lẫn câu sai.</p>
+              <p>Cô Anh Thư chỉ thẳng vào câu dẫn chứng ngay trên bài đọc — kể cả câu đúng lẫn câu sai.</p>
             </div>
           </div>
 
