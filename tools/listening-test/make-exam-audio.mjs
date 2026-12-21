@@ -12,9 +12,18 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+const args = process.argv.slice(2);
+const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+const testSlug = opt("--test") ?? "test-1";
 const ROOT = path.resolve(import.meta.dirname, "../..");
-const DATA_DIR = path.join(ROOT, "src/listening-test/data");
-const OUT_DIR = path.join(ROOT, "public/listening-test/exam");
+const DATA_DIR =
+  testSlug === "test-1"
+    ? path.join(ROOT, "src/listening-test/data")
+    : path.join(ROOT, "src/listening-test/tests", testSlug);
+const OUT_DIR =
+  testSlug === "test-1"
+    ? path.join(ROOT, "public/listening-test/exam")
+    : path.join(ROOT, "public/listening-test/exam", testSlug);
 const TS_PATH = path.join(DATA_DIR, "timestamps.json");
 const CACHE = path.join(import.meta.dirname, ".cache");
 const EDGE_BATCH = path.join(import.meta.dirname, "edge_tts_batch.py");

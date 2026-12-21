@@ -3,12 +3,17 @@
 
 import audioMapJson from "../audio.json";
 
-const AUDIO_MAP: Record<string, string> = Object.fromEntries(
-  Object.entries(audioMapJson as Record<string, string>).map(([k, v]) => [
-    k,
-    import.meta.env.BASE_URL + v.replace(/^\//, ""),
-  ]),
-);
+function normalizeAudioMap(raw: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(raw).map(([k, v]) => [k, import.meta.env.BASE_URL + v.replace(/^\//, "")]),
+  );
+}
+
+let AUDIO_MAP: Record<string, string> = normalizeAudioMap(audioMapJson as Record<string, string>);
+
+export function setListeningAudioMap(raw: Record<string, string>): void {
+  AUDIO_MAP = normalizeAudioMap(raw);
+}
 
 const clipAudioCache = new Map<string, HTMLAudioElement>();
 let activeTeacherAudio: HTMLAudioElement | null = null;
