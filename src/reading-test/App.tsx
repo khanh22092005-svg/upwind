@@ -25,13 +25,7 @@ import { PageStageOverlay } from "./components/PageStageOverlay";
 import { PassagePane } from "./components/PassagePane";
 import { QuestionPane } from "./components/QuestionPane";
 import { TeacherReviewDock } from "./components/TeacherReviewDock";
-import {
-  DEFAULT_READING_BUNDLE,
-  isSyncReadingSlug,
-  loadReadingBundle,
-  resolveReadingTestSlug,
-  type ReadingTestBundle,
-} from "./tests/registry";
+import { ALL_QUESTIONS, PASSAGE_BY_ID, QUESTION_BY_NUM, READING_TEST } from "./data";
 import type { AnswersMap, DiagnosticReport, PassageHighlight } from "./types";
 import {
   buildDiagnosticReport,
@@ -39,9 +33,12 @@ import {
   formatTimeMMSS,
   generateDemoAnswers,
 } from "./utils/grading";
-import { playSpokenLine, setReadingAudioMap, stopAllSpeech } from "./utils/speech";
+import { playSpokenLine, stopAllSpeech } from "./utils/speech";
 
 type Mode = "start" | "test" | "summary" | "review";
+
+const STORAGE_KEY = "upwind-reading-test-v1";
+const TEST_SECONDS = READING_TEST.durationMinutes * 60;
 
 interface PersistedState {
   answers: AnswersMap;
@@ -54,16 +51,16 @@ interface PersistedState {
   lastMode?: "test" | "summary" | "review";
 }
 
-function loadSaved(storageKey: string, defaultSeconds: number): PersistedState | null {
+function loadSaved(): PersistedState | null {
   try {
-    const raw = localStorage.getItem(storageKey);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     return {
       answers: parsed.answers ?? {},
       flagged: Array.isArray(parsed.flagged) ? parsed.flagged : [],
       highlights: Array.isArray(parsed.highlights) ? parsed.highlights : [],
-      secondsLeft: typeof parsed.secondsLeft === "number" ? parsed.secondsLeft : defaultSeconds,
+      secondsLeft: typeof parsed.secondsLeft === "number" ? parsed.secondsLeft : TEST_SECONDS,
       submittedAt: parsed.submittedAt,
       lastBand: parsed.lastBand,
       lastScore: parsed.lastScore,
@@ -74,9 +71,9 @@ function loadSaved(storageKey: string, defaultSeconds: number): PersistedState |
   }
 }
 
-function saveState(storageKey: string, state: PersistedState) {
+function saveState(state: PersistedState) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // ignore storage quota errors
   }
@@ -99,51 +96,7 @@ function Logo({ size = 28 }: { size?: number }) {
 }
 
 export default function App() {
-  const slug = useMemo(() => resolveReadingTestSlug(), []);
-  const [bundle, setBundle] = useState<ReadingTestBundle | null>(() =>
-    isSyncReadingSlug(slug) ? DEFAULT_READING_BUNDLE : null,
-  );
-
-  useEffect(() => {
-    if (isSyncReadingSlug(slug)) {
-      setReadingAudioMap(DEFAULT_READING_BUNDLE.audioMap);
-      setBundle(DEFAULT_READING_BUNDLE);
-      return;
-    }
-    let alive = true;
-    void loadReadingBundle(slug).then((loaded) => {
-      if (!alive) return;
-      setReadingAudioMap(loaded.audioMap);
-      setBundle(loaded);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slug]);
-
-  if (!bundle) {
-    return (
-      <main id="rt-main" className="rt-start">
-        <div className="rt-start-card">
-          <p className="rt-start-sub">Đang tải đề Reading...</p>
-        </div>
-      </main>
-    );
-  }
-
-  return <ReadingSession key={bundle.slug} bundle={bundle} />;
-}
-
-function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
-  const {
-    test: READING_TEST,
-    allQuestions: ALL_QUESTIONS,
-    passageById: PASSAGE_BY_ID,
-    questionByNum: QUESTION_BY_NUM,
-    storageKey: STORAGE_KEY,
-  } = bundle;
-  const TEST_SECONDS = READING_TEST.durationMinutes * 60;
-  const initial = useMemo(() => loadSaved(STORAGE_KEY, TEST_SECONDS), [STORAGE_KEY, TEST_SECONDS]);
+  const initial = useMemo(() => loadSaved(), []);
   const showDemoTools = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -213,7 +166,7 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
 
   // Persist immediately on meaningful state changes (never every 1s tick)
   useEffect(() => {
-    saveState(STORAGE_KEY, {
+    saveState({
       answers,
       flagged: [...flagged],
       highlights,
@@ -223,13 +176,13 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
       lastScore: report?.score ?? initial?.lastScore,
       lastMode: mode === "start" ? initial?.lastMode : mode,
     });
-  }, [STORAGE_KEY, answers, flagged, highlights, report, mode, initial?.submittedAt, initial?.lastBand, initial?.lastScore, initial?.lastMode]);
+  }, [answers, flagged, highlights, report, mode, initial?.submittedAt, initial?.lastBand, initial?.lastScore, initial?.lastMode]);
 
   // Throttle timer persistence every 10s + on visibility hidden
   useEffect(() => {
     if (mode !== "test") return;
     if (secondsLeft % 10 === 0 || secondsLeft === 0) {
-      saveState(STORAGE_KEY, {
+      saveState({
         answers,
         flagged: [...flagged],
         highlights,
@@ -240,12 +193,12 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
         lastMode: "test",
       });
     }
-  }, [STORAGE_KEY, mode, secondsLeft, answers, flagged, highlights, report, initial?.submittedAt, initial?.lastBand, initial?.lastScore]);
+  }, [mode, secondsLeft, answers, flagged, highlights, report, initial?.submittedAt, initial?.lastBand, initial?.lastScore]);
 
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState === "hidden") {
-        saveState(STORAGE_KEY, {
+        saveState({
           answers,
           flagged: [...flagged],
           highlights,
@@ -290,7 +243,7 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
       setReport(r);
       setConfirmSubmitOpen(false);
       setMode("summary");
-      trackEvent("test_submit", READING_TEST.id);
+      trackEvent("test_submit", "reading_test_1");
       void submitMockAttempt({
         testId: READING_TEST.id,
         skill: "reading",
@@ -337,7 +290,7 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
       setConfirmSubmitOpen(false);
       setMode("summary");
       window.scrollTo({ top: 0 });
-      trackEvent("test_submit", READING_TEST.id);
+      trackEvent("test_submit", "reading_test_1");
       void submitMockAttempt({
         testId: READING_TEST.id,
         skill: "reading",
@@ -448,7 +401,7 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
       setSpotlightOn(true);
       setMobileReviewTab("questions");
       setMode("review");
-      trackEvent("review_start", READING_TEST.id);
+      trackEvent("review_start", "reading_test_1");
     },
     [report],
   );
@@ -669,7 +622,7 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
                   trackEvent("login_open", "reading_start");
                   setLoginModalOpen(true);
                 } else {
-                  trackEvent("test_start", READING_TEST.id);
+                  trackEvent("test_start", "reading_test_1");
                   setMode("test");
                 }
               }}
@@ -716,7 +669,7 @@ function ReadingSession({ bundle }: { bundle: ReadingTestBundle }) {
             setStudent(s);
             setLoginModalOpen(false);
             trackEvent("login_success", "reading");
-            trackEvent("test_start", READING_TEST.id);
+            trackEvent("test_start", "reading_test_1");
             setMode("test");
           }}
         />

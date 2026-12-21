@@ -30,18 +30,17 @@ import { ListeningReviewStage } from "./components/ListeningReviewStage";
 import { ListeningStageOverlay } from "./components/ListeningStageOverlay";
 import { TranscriptPane } from "./components/TranscriptPane";
 import {
-  DEFAULT_LISTENING_BUNDLE,
-  isSyncListeningSlug,
-  loadListeningBundle,
-  resolveListeningTestSlug,
-  type ListeningTestBundle,
-} from "./tests/registry";
+  ALL_LISTENING_QUESTIONS,
+  LISTENING_Q_BY_NUM,
+  LISTENING_TEST,
+  PART_BY_ID,
+  TIMESTAMPS,
+} from "./data";
 import type { AnswersMap, ListeningDiagnosticReport } from "./types";
 import {
   formatTimeMMSS,
   playExamClip,
   playTeacherVoice,
-  setListeningAudioMap,
   stopAllListeningAudio,
   stopExamClip,
 } from "./utils/audioPlayer";
@@ -53,6 +52,9 @@ import {
 
 type Mode = "intro" | "test" | "summary" | "review";
 
+const STORAGE_KEY = "upwind-listening-test-v1";
+const TEST_SECONDS = LISTENING_TEST.durationMinutes * 60;
+
 interface PersistedListening {
   answers: AnswersMap;
   flagged: number[];
@@ -63,15 +65,15 @@ interface PersistedListening {
   lastMode?: "test" | "summary" | "review";
 }
 
-function loadSaved(storageKey: string, defaultSeconds: number): PersistedListening | null {
+function loadSaved(): PersistedListening | null {
   try {
-    const raw = localStorage.getItem(storageKey);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const p = JSON.parse(raw) as Partial<PersistedListening>;
     return {
       answers: p.answers ?? {},
       flagged: Array.isArray(p.flagged) ? p.flagged : [],
-      secondsLeft: typeof p.secondsLeft === "number" ? p.secondsLeft : defaultSeconds,
+      secondsLeft: typeof p.secondsLeft === "number" ? p.secondsLeft : TEST_SECONDS,
       submittedAt: p.submittedAt,
       lastBand: p.lastBand,
       lastScore: p.lastScore,
@@ -82,9 +84,9 @@ function loadSaved(storageKey: string, defaultSeconds: number): PersistedListeni
   }
 }
 
-function saveState(storageKey: string, payload: PersistedListening) {
+function saveState(payload: PersistedListening) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(payload));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // ignore storage errors
   }
@@ -107,52 +109,7 @@ function Logo({ size = 28 }: { size?: number }) {
 }
 
 export default function App() {
-  const slug = useMemo(() => resolveListeningTestSlug(), []);
-  const [bundle, setBundle] = useState<ListeningTestBundle | null>(() =>
-    isSyncListeningSlug(slug) ? DEFAULT_LISTENING_BUNDLE : null,
-  );
-
-  useEffect(() => {
-    if (isSyncListeningSlug(slug)) {
-      setListeningAudioMap(DEFAULT_LISTENING_BUNDLE.audioMap);
-      setBundle(DEFAULT_LISTENING_BUNDLE);
-      return;
-    }
-    let alive = true;
-    void loadListeningBundle(slug).then((loaded) => {
-      if (!alive) return;
-      setListeningAudioMap(loaded.audioMap);
-      setBundle(loaded);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slug]);
-
-  if (!bundle) {
-    return (
-      <main id="lt-main" className="rt-start">
-        <div className="rt-start-card">
-          <p className="rt-start-sub">Đang tải đề Listening...</p>
-        </div>
-      </main>
-    );
-  }
-
-  return <ListeningSession key={bundle.slug} bundle={bundle} />;
-}
-
-function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
-  const {
-    test: LISTENING_TEST,
-    allQuestions: ALL_LISTENING_QUESTIONS,
-    partById: PART_BY_ID,
-    questionByNum: LISTENING_Q_BY_NUM,
-    timestamps: TIMESTAMPS,
-    storageKey: STORAGE_KEY,
-  } = bundle;
-  const TEST_SECONDS = LISTENING_TEST.durationMinutes * 60;
-  const initial = useMemo(() => loadSaved(STORAGE_KEY, TEST_SECONDS), [STORAGE_KEY, TEST_SECONDS]);
+  const initial = useMemo(() => loadSaved(), []);
   const showDemoTools = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -228,7 +185,7 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
 
   // Persist immediately on answers/flags/report/mode changes
   useEffect(() => {
-    saveState(STORAGE_KEY, {
+    saveState({
       answers,
       flagged: [...flagged],
       secondsLeft: latestSecondsRef.current,
@@ -237,13 +194,13 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
       lastScore: report?.score ?? initial?.lastScore,
       lastMode: mode === "intro" ? initial?.lastMode : mode,
     });
-  }, [STORAGE_KEY, answers, flagged, report, mode, initial?.submittedAt, initial?.lastBand, initial?.lastScore, initial?.lastMode]);
+  }, [answers, flagged, report, mode, initial?.submittedAt, initial?.lastBand, initial?.lastScore, initial?.lastMode]);
 
   // Throttle timer persistence every 10s + on visibilitychange
   useEffect(() => {
     if (mode !== "test") return;
     if (secondsLeft % 10 === 0 || secondsLeft === 0) {
-      saveState(STORAGE_KEY, {
+      saveState({
         answers,
         flagged: [...flagged],
         secondsLeft,
@@ -253,12 +210,12 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
         lastMode: "test",
       });
     }
-  }, [STORAGE_KEY, mode, secondsLeft, answers, flagged, report, initial?.submittedAt, initial?.lastBand, initial?.lastScore]);
+  }, [mode, secondsLeft, answers, flagged, report, initial?.submittedAt, initial?.lastBand, initial?.lastScore]);
 
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState === "hidden") {
-        saveState(STORAGE_KEY, {
+        saveState({
           answers,
           flagged: [...flagged],
           secondsLeft: latestSecondsRef.current,
@@ -302,7 +259,7 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
       setReport(built);
       setConfirmSubmitOpen(false);
       setMode("summary");
-      trackEvent("test_submit", LISTENING_TEST.id);
+      trackEvent("test_submit", "listening_test_1");
       void submitMockAttempt({
         testId: LISTENING_TEST.id,
         skill: "listening",
@@ -431,7 +388,7 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
     setConfirmSubmitOpen(false);
     setMode("summary");
     window.scrollTo({ top: 0 });
-    trackEvent("test_submit", LISTENING_TEST.id);
+    trackEvent("test_submit", "listening_test_1");
     void submitMockAttempt({
       testId: LISTENING_TEST.id,
       skill: "listening",
@@ -531,7 +488,7 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
       setSpotlightOn(true);
       setMobileReviewTab("questions");
       setMode("review");
-      trackEvent("review_start", LISTENING_TEST.id);
+      trackEvent("review_start", "listening_test_1");
     },
     [report],
   );
@@ -806,7 +763,7 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
                   trackEvent("login_open", "listening_start");
                   setLoginModalOpen(true);
                 } else {
-                  trackEvent("test_start", LISTENING_TEST.id);
+                  trackEvent("test_start", "listening_test_1");
                   setMode("test");
                 }
               }}
@@ -853,7 +810,7 @@ function ListeningSession({ bundle }: { bundle: ListeningTestBundle }) {
             setStudent(s);
             setLoginModalOpen(false);
             trackEvent("login_success", "listening");
-            trackEvent("test_start", LISTENING_TEST.id);
+            trackEvent("test_start", "listening_test_1");
             setMode("test");
           }}
         />

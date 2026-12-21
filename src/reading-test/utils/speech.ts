@@ -6,17 +6,12 @@
 import audioMapJson from "../audio.json";
 import type { AvatarWho } from "../types";
 
-function normalizeAudioMap(raw: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(raw).map(([k, v]) => [k, import.meta.env.BASE_URL + v.replace(/^\//, "")]),
-  );
-}
-
-let AUDIO_MAP: Record<string, string> = normalizeAudioMap(audioMapJson as Record<string, string>);
-
-export function setReadingAudioMap(raw: Record<string, string>): void {
-  AUDIO_MAP = normalizeAudioMap(raw);
-}
+const AUDIO_MAP: Record<string, string> = Object.fromEntries(
+  Object.entries(audioMapJson as Record<string, string>).map(([k, v]) => [
+    k,
+    import.meta.env.BASE_URL + v.replace(/^\//, ""),
+  ]),
+);
 
 let activeAudio: HTMLAudioElement | null = null;
 
